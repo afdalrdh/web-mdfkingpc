@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
     "@prisma/client": "^5.21.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.5.1",
@@ -22,6 +24,7 @@
     "pdfkit": "^0.20.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^2.5.4"
   },
   "devDependencies": {

@@ -1,18 +1,7 @@
-import { NextResponse } from 'next/server';
-import { verifyAdminToken } from '@/lib/auth';
+import { gone } from '@/lib/legacy';
 
-export async function GET(request: Request) {
-  const admin = verifyAdminToken(request);
-
-  if (!admin) {
-    return NextResponse.json(
-      { success: false, message: 'Tidak terotentikasi. Silakan login sebagai admin.' },
-      { status: 401 }
-    );
-  }
-
-  return NextResponse.json({
-    success: true,
-    user: admin,
-  });
-}
+export const GET = gone;
+export const POST = gone;
+export const PUT = gone;
+export const PATCH = gone;
+export const DELETE = gone;

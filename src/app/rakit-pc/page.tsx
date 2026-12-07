@@ -1,5 +1,6 @@
-import RakitPCPage from '../layanan/rakit-pc-gaming/page';
+import { permanentRedirect } from 'next/navigation';
 
-export default function LegacyRakitPCPage() {
-  return <RakitPCPage />;
+// Halaman lama, dialihkan ke struktur website baru.
+export default function LegacyPage() {
+  permanentRedirect('/layanan/upgrade-rakit-pc');
 }
