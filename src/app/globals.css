@@ -6,16 +6,60 @@
   --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* ---------- Token warna netral ----------
+   Terang = nilai asli design system. Gelap = default website (bg #0A0A0A seperti konten IG).
+   Di mode gelap, permukaan (kartu, header) sedikit lebih terang dari kanvas agar tetap terasa berlapis. */
+:root,
+.fixed-palette {
+  --canvas: 255 255 255;
+  --ink-0: 255 255 255;
+  --ink-50: 250 250 249;
+  --ink-100: 244 244 243;
+  --ink-200: 231 230 228;
+  --ink-300: 212 211 208;
+  --ink-400: 163 163 163;
+  --ink-500: 115 115 115;
+  --ink-700: 64 64 64;
+  --ink-800: 38 38 38;
+  --ink-850: 31 31 31;
+  --ink-900: 23 23 23;
+  --ink-925: 17 17 17;
+  --ink-950: 11 11 11;
+}
+
+html.dark {
+  --canvas: 10 10 10;
+  --ink-0: 20 20 20;
+  --ink-50: 15 15 15;
+  --ink-100: 30 30 30;
+  --ink-200: 42 42 42;
+  --ink-300: 64 64 64;
+  --ink-400: 120 120 120;
+  --ink-500: 166 166 166;
+  --ink-700: 212 212 212;
+  --ink-800: 229 229 229;
+  --ink-850: 237 237 237;
+  --ink-900: 244 244 244;
+  --ink-925: 247 247 247;
+  --ink-950: 250 250 250;
+  color-scheme: dark;
+}
+
+/* Area yang selalu gelap (kartu foto, footer, CTA) memakai palet asli apa pun modenya. */
+.fixed-palette {
+  color-scheme: light;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 88px;
   }
   body {
-    @apply bg-ink-0 font-sans text-body text-ink-950 antialiased;
+    @apply bg-canvas font-sans text-body text-ink-950 antialiased;
   }
   ::selection {
-    @apply bg-red-500 text-ink-0;
+    @apply bg-red-500 text-white;
   }
   :focus-visible {
     outline: 2px solid #DE0A20;
@@ -38,13 +82,13 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-body-s font-semibold transition-colors duration-150 ease-brand disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-red-500 text-ink-0 hover:bg-red-600;
+    @apply btn bg-red-500 text-white hover:bg-red-600;
   }
   .btn-dark {
     @apply btn bg-ink-950 text-ink-0 hover:bg-ink-800;
   }
   .btn-outline {
-    @apply btn border border-ink-950 bg-ink-0 text-ink-950 hover:bg-ink-100;
+    @apply btn border border-ink-300 bg-transparent text-ink-950 hover:border-ink-950 hover:bg-ink-100;
   }
   .btn-ghost-light {
     @apply btn border border-ink-700 text-ink-0 hover:bg-ink-850;
@@ -53,10 +97,23 @@
     @apply inline-flex items-center gap-2 rounded-full border border-ink-200 bg-ink-0 px-3 py-1.5 text-caption font-medium text-ink-950;
   }
   .card {
-    @apply rounded-md border border-ink-200 bg-ink-0;
+    @apply rounded-lg border border-ink-200 bg-ink-0;
   }
   .card-hover {
-    @apply transition-lift duration-250 ease-brand hover:-translate-y-1 hover:shadow-lift;
+    @apply transition-[transform,box-shadow,border-color] duration-250 ease-brand hover:-translate-y-1 hover:shadow-lift;
+  }
+  .dark .card-hover:hover {
+    @apply border-ink-300;
+  }
+  /* Judul kartu & angka: satu gaya untuk semua (Bebas Neue). */
+  .card-title {
+    @apply font-heading text-h4 text-ink-950;
+  }
+  .card-text {
+    @apply text-body-s text-ink-500;
+  }
+  .icon-tile {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-500;
   }
   .img-zoom img {
     @apply transition-transform duration-450 ease-brand;
@@ -102,11 +159,12 @@
   }
 }
 
-/* Animasi tipis: fade + naik 16px saat masuk viewport */
+/* Animasi tipis: fade + naik 16px. Elemen yang sudah terlihat saat halaman dibuka muncul bersamaan;
+   sisanya muncul saat di-scroll. */
 .reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 450ms var(--ease-brand), transform 450ms var(--ease-brand);
+  transition: opacity 600ms var(--ease-brand), transform 600ms var(--ease-brand);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.is-in {
@@ -122,6 +180,11 @@
   background:
     radial-gradient(60% 50% at 50% 0%, rgba(222, 10, 32, 0.07) 0%, rgba(222, 10, 32, 0) 70%),
     radial-gradient(40% 40% at 85% 10%, rgba(5, 143, 247, 0.05) 0%, rgba(5, 143, 247, 0) 70%);
+}
+.dark .hero-glow {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(222, 10, 32, 0.16) 0%, rgba(222, 10, 32, 0) 70%),
+    radial-gradient(40% 40% at 85% 10%, rgba(5, 143, 247, 0.08) 0%, rgba(5, 143, 247, 0) 70%);
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -145,7 +208,86 @@
   }
 }
 
+/* ---------- Kartu layanan bergambar (bento) ----------
+   Foto dibuat senada: sedikit desaturasi + color grade merah→biru,
+   ditambah cahaya merah & biru yang bergerak pelan agar tidak monoton. */
+.tile-media {
+  filter: saturate(0.55) contrast(1.08) brightness(0.78);
+  transform: scale(1.04);
+  transition: transform 900ms var(--ease-brand), filter 600ms var(--ease-brand);
+}
+.group:hover .tile-media {
+  transform: scale(1.1);
+  filter: saturate(0.8) contrast(1.1) brightness(0.88);
+}
+.tile-grade {
+  background: linear-gradient(135deg, rgba(222, 10, 32, 0.55) 0%, rgba(222, 10, 32, 0) 45%, rgba(5, 143, 247, 0) 55%, rgba(5, 143, 247, 0.55) 100%);
+  mix-blend-mode: soft-light;
+}
+.tile-glow {
+  pointer-events: none;
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.45;
+  mix-blend-mode: screen;
+  transition: opacity 600ms var(--ease-brand);
+}
+.tile-glow--red {
+  background: rgb(222 10 32);
+  top: -25%;
+  left: -20%;
+  animation: tile-drift-a 14s ease-in-out infinite alternate;
+}
+.tile-glow--blue {
+  background: rgb(5 143 247);
+  bottom: -30%;
+  right: -20%;
+  opacity: 0.35;
+  animation: tile-drift-b 16s ease-in-out infinite alternate;
+}
+.group:hover .tile-glow {
+  opacity: 0.6;
+}
+/* Garis gradasi tipis di tepi atas kartu, bergeser pelan */
+.tile-line {
+  background: linear-gradient(90deg, transparent, rgb(222 10 32), rgb(5 143 247), transparent);
+  background-size: 200% 100%;
+  animation: tile-line 6s linear infinite;
+  opacity: 0.7;
+}
+@keyframes tile-drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(35%, 25%) scale(1.15); }
+}
+@keyframes tile-drift-b {
+  from { transform: translate(0, 0) scale(1.1); }
+  to { transform: translate(-30%, -20%) scale(0.95); }
+}
+@keyframes tile-line {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
 @media print {
+  html.dark {
+    --canvas: 255 255 255;
+    --ink-0: 255 255 255;
+    --ink-50: 250 250 249;
+    --ink-100: 244 244 243;
+    --ink-200: 231 230 228;
+    --ink-300: 212 211 208;
+    --ink-400: 163 163 163;
+    --ink-500: 115 115 115;
+    --ink-700: 64 64 64;
+    --ink-800: 38 38 38;
+    --ink-850: 31 31 31;
+    --ink-900: 23 23 23;
+    --ink-925: 17 17 17;
+    --ink-950: 11 11 11;
+  }
   header, footer, .no-print {
     display: none !important;
   }

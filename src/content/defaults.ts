@@ -160,7 +160,7 @@ export const defaultServices: Service[] = [
     priceFrom: 'Rp45.000',
     priceUnit: '',
     image: '/img/f_mouse.jpg',
-    cardImage: '/img/lk_mouse.jpg',
+    cardImage: '/img/d_mouse_rgb.jpg',
     summary: 'Double click, scroll tidak stabil, tombol, kabel, dan baterai.',
     heroTitle: 'Servis mouse di Bandung & Cimahi',
     heroText:
@@ -208,7 +208,7 @@ export const defaultServices: Service[] = [
     priceFrom: 'Rp15.000',
     priceUnit: '/ tombol',
     image: '/img/f_kb.jpg',
-    cardImage: '/img/d_redkb.jpg',
+    cardImage: '/img/d_kb60.jpg',
     summary: 'Switch, LED, dan stabilizer.',
     heroTitle: 'Servis keyboard mechanical di Bandung & Cimahi',
     heroText:
@@ -245,7 +245,7 @@ export const defaultServices: Service[] = [
     priceFrom: 'Rp50.000',
     priceUnit: '',
     image: '/img/f_ctrl.jpg',
-    cardImage: '/img/pr_ctrl.jpg',
+    cardImage: '/img/lk_ctrl.jpg',
     summary: 'Analog drift dan tombol.',
     heroTitle: 'Servis joystick & controller di Bandung & Cimahi',
     heroText:
@@ -279,7 +279,7 @@ export const defaultServices: Service[] = [
     priceFrom: 'Rp50.000',
     priceUnit: '',
     image: '/img/c_laptop.jpg',
-    cardImage: '/img/lk_lap.jpg',
+    cardImage: '/img/box.jpg',
     summary: 'Pembersihan, thermal paste, upgrade.',
     heroTitle: 'Servis laptop & PC di Bandung & Cimahi',
     heroText:

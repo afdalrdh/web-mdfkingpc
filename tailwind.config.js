@@ -1,7 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 // Design system MDFKINGPC — sumber: Figma "Website – Final Semua Halaman (Claude)".
 // Aturan warna 60–30–10: netral dominan, hitam sekunder, merah hanya untuk aksi utama/sorotan.
+// Mode default: gelap (bg #0A0A0A, sama dengan konten Instagram). Mode terang tersedia lewat tombol di header.
 module.exports = {
+  darkMode: 'class',
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     container: { center: true, padding: { DEFAULT: '20px', md: '32px', xl: '40px' }, screens: { '2xl': '1280px' } },
@@ -11,10 +13,15 @@ module.exports = {
           50: '#FEF2F3', 100: '#FDE3E5', 400: '#FF4757', 500: '#DE0A20', 600: '#B80819', 700: '#8F0613', 950: '#2A0A0E',
         },
         blue: { 50: '#EBF6FF', 100: '#D3EBFE', 400: '#3BA9FF', 500: '#058FF7', 700: '#0568B8', 950: '#0A1B2E' },
-        ink: {
-          0: '#FFFFFF', 50: '#FAFAF9', 100: '#F4F4F3', 200: '#E7E6E4', 300: '#D4D3D0', 400: '#A3A3A3',
-          500: '#737373', 700: '#404040', 800: '#262626', 850: '#1F1F1F', 900: '#171717', 925: '#111111', 950: '#0B0B0B',
-        },
+        // Netral memakai CSS variable agar bisa berganti terang/gelap (lihat globals.css).
+        // Di dalam elemen .fixed-palette nilainya selalu versi terang (untuk area gelap di atas foto, footer, CTA).
+        ink: Object.fromEntries(
+          ['0', '50', '100', '200', '300', '400', '500', '700', '800', '850', '900', '925', '950'].map((k) => [
+            k,
+            `rgb(var(--ink-${k}) / <alpha-value>)`,
+          ]),
+        ),
+        canvas: 'rgb(var(--canvas) / <alpha-value>)',
         green: { 500: '#22C55E', 600: '#16A34A' },
       },
       fontFamily: {
@@ -38,7 +45,7 @@ module.exports = {
         micro: ['8px', { lineHeight: '1' }],
       },
       letterSpacing: { micro: '0.18em' },
-      borderRadius: { sm: '8px', md: '12px', lg: '20px' },
+      borderRadius: { sm: '8px', md: '12px', lg: '16px' },
       spacing: { 18: '72px', 22: '88px', 30: '120px' },
       maxWidth: { prose: '68ch' },
       minWidth: { table: '520px' },

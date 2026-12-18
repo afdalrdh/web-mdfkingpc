@@ -34,7 +34,7 @@ export function Footer({ settings, services }: { settings: Settings; services: S
     },
   ];
   return (
-    <footer className="bg-ink-950 text-ink-0">
+    <footer className="fixed-palette border-t border-ink-800 bg-ink-950 text-ink-0">
       <div className="container py-16">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">

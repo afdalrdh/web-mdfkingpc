@@ -6,7 +6,7 @@ import { Reveal } from './Reveal';
 export function CtaBand({ settings, title, text, message }: { settings: Settings; title?: string; text?: string; message?: string }) {
   return (
     <section className="container py-16 md:py-22">
-      <Reveal className="relative overflow-hidden rounded-lg bg-ink-950 px-6 py-12 text-ink-0 md:px-14 md:py-16">
+      <Reveal className="fixed-palette relative overflow-hidden rounded-lg bg-ink-950 px-6 py-12 text-ink-0 ring-1 ring-inset ring-ink-800 md:px-14 md:py-16">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-red-500/20 blur-3xl" aria-hidden />
         <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
@@ -40,13 +40,13 @@ export function OrderSteps() {
       {ORDER_STEPS.map((s, i) => (
         <Reveal key={s.title} delay={i * 60} className="card card-hover p-6">
           <div className="flex items-center justify-between">
-            <span className={`flex h-9 w-9 items-center justify-center rounded-sm ${i === 0 ? 'bg-red-500 text-ink-0' : 'bg-ink-100 text-ink-950'}`}>
+            <span className="icon-tile">
               <s.icon className="h-4 w-4" />
             </span>
-            <span className="text-caption font-bold text-ink-400">0{i + 1}</span>
+            <span className="font-heading text-h4 text-ink-300">0{i + 1}</span>
           </div>
-          <h3 className="font-heading mt-6 text-h4">{s.title}</h3>
-          <p className="mt-2 text-body-s text-ink-500">{s.text}</p>
+          <h3 className="card-title mt-6">{s.title}</h3>
+          <p className="card-text mt-2">{s.text}</p>
         </Reveal>
       ))}
     </div>

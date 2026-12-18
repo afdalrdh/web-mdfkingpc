@@ -25,7 +25,7 @@ export function SiteShell({ header, footer, waHref, children }: { header: ReactN
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat WhatsApp"
-          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-red-500 text-ink-0 shadow-lift transition-transform duration-150 hover:scale-105 md:hidden"
+          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-red-500 text-white shadow-lift transition-transform duration-150 hover:scale-105 md:hidden"
         >
           <MessageCircle className="h-6 w-6" />
         </a>

@@ -14,25 +14,68 @@ import type { Service } from '@/content/types';
 
 export const revalidate = 300;
 
-function BentoTile({ s, big, className = '' }: { s: Service; big?: boolean; className?: string }) {
+function priceLabel(s: Service) {
+  const isRp = /^rp/i.test(s.priceFrom);
+  return { prefix: isRp ? 'Mulai' : '', value: s.priceFrom, unit: s.priceUnit };
+}
+
+/** Kartu layanan bergambar. Struktur sama untuk semua ukuran: label (opsional) → judul → deskripsi → harga. */
+function BentoTile({ s, big, index = 0, className = '' }: { s: Service; big?: boolean; index?: number; className?: string }) {
+  const price = priceLabel(s);
   return (
     <Link
       href={`/layanan/${s.slug}`}
-      className={`img-zoom group relative block overflow-hidden rounded-md bg-ink-950 text-ink-0 ${big ? 'min-h-96' : 'min-h-56'} ${className}`}
+      className={`fixed-palette group relative flex flex-col justify-end overflow-hidden rounded-lg bg-ink-950 text-ink-0 ring-1 ring-inset ring-ink-800 transition-shadow duration-450 hover:ring-red-500/40 ${big ? 'min-h-[26rem]' : 'min-h-64'} ${className}`}
     >
-      <Image src={s.cardImage || s.image} alt={s.name} fill sizes={big ? '(min-width:1024px) 440px, 100vw' : '(min-width:1024px) 440px, 100vw'} className="object-cover opacity-80" priority={big} />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 p-6">
-        {big && <p className="text-caption font-semibold text-red-400">Paling banyak dipesan</p>}
-        <h3 className={`font-heading mt-1 ${big ? 'text-h2-sm md:text-h2' : 'text-h3'}`}>{s.cardTitle || s.name}</h3>
-        <p className="mt-1.5 text-caption text-ink-300">
-          {s.summary} · {/^rp/i.test(s.priceFrom) ? 'Mulai ' : ''}
-          {s.priceFrom} {s.priceUnit}
+      <Image
+        src={s.cardImage || s.image}
+        alt={s.name}
+        fill
+        sizes="(min-width:1024px) 440px, 100vw"
+        className="tile-media object-cover"
+        priority
+      />
+      {/* Color grade merah → biru + cahaya bergerak pelan (delay berbeda tiap kartu) */}
+      <div className="tile-grade absolute inset-0" aria-hidden />
+      <div className="absolute inset-0 overflow-hidden" aria-hidden>
+        <span className="tile-glow tile-glow--red" style={{ animationDelay: `${-index * 3}s` }} />
+        <span className="tile-glow tile-glow--blue" style={{ animationDelay: `${-index * 4}s` }} />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/55 to-ink-950/10" aria-hidden />
+      <span className="tile-line absolute inset-x-0 top-0 h-px" style={{ animationDelay: `${-index * 1.5}s` }} aria-hidden />
+      <div className="relative p-6 md:p-7">
+        {big && (
+          <span className="mb-3 inline-flex rounded-full bg-red-500 px-3 py-1 text-caption font-semibold text-white">Paling banyak dipesan</span>
+        )}
+        <h3 className={`font-heading ${big ? 'text-h2-sm md:text-h2' : 'text-h3'}`}>{s.cardTitle || s.name}</h3>
+        <p className="mt-2 max-w-sm text-body-s text-ink-300">{s.summary}</p>
+        <p className="mt-4 flex items-baseline gap-1.5 border-t border-ink-0/15 pt-4 text-body-s">
+          {price.prefix && <span className="text-ink-400">{price.prefix}</span>}
+          <span className="font-semibold text-ink-0">{price.value}</span>
+          {price.unit && <span className="text-ink-400">{price.unit}</span>}
         </p>
       </div>
-      <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-ink-0/10 opacity-0 backdrop-blur transition-opacity duration-250 group-hover:opacity-100">
+      <span className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-ink-0/10 text-ink-0 backdrop-blur transition-[transform,background-color] duration-250 ease-brand group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:bg-red-500">
         <ArrowUpRight className="h-4 w-4" />
       </span>
+    </Link>
+  );
+}
+
+/** Kartu info kecil di bento. Gaya judul & teks sama dengan kartu lain (card-title / card-text). */
+function InfoTile({ icon: Icon, title, text, href }: { icon: typeof Search; title: string; text: string; href: string }) {
+  return (
+    <Link href={href} className="card card-hover group flex h-full min-h-44 flex-col justify-between gap-6 rounded-lg p-5 md:p-6">
+      <div className="flex items-start justify-between">
+        <span className="icon-tile">
+          <Icon className="h-[18px] w-[18px]" />
+        </span>
+        <ArrowUpRight className="h-4 w-4 text-ink-400 transition-colors duration-150 group-hover:text-red-500" aria-hidden />
+      </div>
+      <div>
+        <h3 className="card-title">{title}</h3>
+        <p className="card-text mt-1.5">{text}</p>
+      </div>
     </Link>
   );
 }
@@ -71,36 +114,28 @@ export default async function HomePage() {
           </Reveal>
         </div>
 
-        {/* BENTO LAYANAN */}
+        {/* BENTO LAYANAN — muncul sebagai satu kesatuan saat halaman dibuka */}
         <div className="container pb-16 md:pb-22">
-          <div className="grid gap-3 md:grid-cols-6 md:gap-4">
-            {home[0] && (
-              <Reveal className="md:col-span-2 md:row-span-2">
-                <BentoTile s={home[0]} big className="h-full" />
-              </Reveal>
-            )}
+          <Reveal delay={240} className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-6">
+            {home[0] && <BentoTile s={home[0]} big className="md:col-span-2 lg:row-span-2" />}
             {home.slice(1).map((s, i) => (
-              <Reveal key={s.slug} delay={(i + 1) * 60} className="md:col-span-2">
-                <BentoTile s={s} className="h-full" />
-              </Reveal>
+              <BentoTile key={s.slug} s={s} index={i + 1} className="lg:col-span-2" />
             ))}
-            <Reveal delay={240} className="grid grid-cols-2 gap-3 md:col-span-2 md:gap-4">
-              <div className="card flex flex-col justify-between bg-ink-50 p-5">
-                <Search className="h-5 w-5 text-red-500" />
-                <div>
-                  <p className="text-h3 font-extrabold tracking-tight">Rp0</p>
-                  <p className="text-caption text-ink-500">Biaya pengecekan</p>
-                </div>
-              </div>
-              <div className="card flex flex-col justify-between bg-ink-50 p-5">
-                <Truck className="h-5 w-5 text-red-500" />
-                <div>
-                  <p className="font-heading text-h4">Antar-jemput</p>
-                  <p className="text-caption text-ink-500">Area Bandung - Cimahi</p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+            <div className="grid grid-cols-2 gap-3 md:gap-4 lg:col-span-2">
+              <InfoTile
+                icon={Search}
+                title="Cek kendala gratis"
+                text="Diagnosa awal tanpa biaya, estimasi di depan."
+                href="/cara-pesan"
+              />
+              <InfoTile
+                icon={Truck}
+                title="Antar-jemput"
+                text="Bandung & Cimahi. Luar kota via ekspedisi."
+                href="/cara-pesan"
+              />
+            </div>
+          </Reveal>
         </div>
       </section>
 

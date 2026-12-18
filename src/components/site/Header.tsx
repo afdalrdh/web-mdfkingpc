@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X, MapPin, Instagram, Mail } from 'lucide-react';
 import { Logo } from './Logo';
+import { ThemeToggle } from './Theme';
 import { cx, waLink } from '@/lib/format';
 
 export const NAV = [
@@ -50,7 +51,7 @@ export function Header({ whatsapp, instagram, email, locations }: Props) {
   return (
     <header
       className={cx(
-        'sticky top-0 z-40 border-b bg-ink-0/90 backdrop-blur transition-colors duration-250',
+        'sticky top-0 z-40 border-b bg-canvas/85 backdrop-blur-md transition-colors duration-250',
         scrolled ? 'border-ink-200' : 'border-transparent',
       )}
     >
@@ -75,6 +76,7 @@ export function Header({ whatsapp, instagram, email, locations }: Props) {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary hidden px-4 py-2.5 sm:inline-flex">
             Chat WhatsApp <ArrowUpRight className="h-4 w-4" aria-hidden />
           </a>
@@ -93,7 +95,7 @@ export function Header({ whatsapp, instagram, email, locations }: Props) {
       {/* Menu mobile */}
       <div
         className={cx(
-          'fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-ink-0 transition-fade duration-250 ease-brand lg:hidden',
+          'fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-canvas transition-fade duration-250 ease-brand lg:hidden',
           open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0',
         )}
       >

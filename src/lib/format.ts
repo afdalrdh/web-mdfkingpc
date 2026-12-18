@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://web-mdfkingpc.vercel.app').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mdfkingpc.store').replace(/\/$/, '');
 
 export function rupiah(n: number | string): string {
   const v = typeof n === 'string' ? Number(n) : n;
