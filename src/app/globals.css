@@ -11,6 +11,8 @@
    Di mode gelap, permukaan (kartu, header) sedikit lebih terang dari kanvas agar tetap terasa berlapis. */
 :root,
 .fixed-palette {
+  --tray: rgb(0 0 0 / 0.06);
+  --card: 243 243 242;
   --canvas: 255 255 255;
   --ink-0: 255 255 255;
   --ink-50: 250 250 249;
@@ -28,6 +30,8 @@
 }
 
 html.dark {
+  --tray: rgb(255 255 255 / 0.08);
+  --card: 23 23 23;
   --canvas: 10 10 10;
   --ink-0: 20 20 20;
   --ink-50: 15 15 15;
@@ -48,12 +52,22 @@ html.dark {
 /* Area yang selalu gelap (kartu foto, footer, CTA) memakai palet asli apa pun modenya. */
 .fixed-palette {
   color-scheme: light;
+  --tray: rgb(255 255 255 / 0.1);
+}
+
+/* ---------- Skala layar besar ----------
+   Sampai 1536px ukuran normal. Di atasnya seluruh skala (teks, jarak, tombol, kartu) naik perlahan:
+   1920px = 1,13x, 2560px (2K) = 1,32x, 3840px (4K) = 1,7x. Cetak invoice tidak terpengaruh. */
+@media screen and (min-width: 1536px) {
+  html {
+    font-size: clamp(16px, 8.6px + 0.4843vw, 27px);
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 88px;
+    scroll-padding-top: 5.5rem;
   }
   body {
     @apply bg-canvas font-sans text-body text-ink-950 antialiased;
@@ -68,30 +82,118 @@ html.dark {
 }
 
 @layer components {
+  /* Lebar konten: penuh di HP, 87% layar di laptop, dibatasi supaya baris teks tidak terlalu panjang. */
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .container {
+      width: min(87vw, 92rem);
+      padding-inline: 0;
+    }
+  }
   .font-heading {
-    @apply font-display font-normal uppercase tracking-normal;
+    @apply font-display font-semibold normal-case;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
   }
-  .eyebrow {
-    @apply inline-flex items-center gap-3 font-sans text-overline font-bold uppercase text-red-500;
+  /* Judul kecil: Montserrat. Sora hanya untuk H1, H2, dan judul besar. */
+  .font-title {
+    @apply font-sans font-bold normal-case tracking-tight;
   }
-  .eyebrow::before {
-    content: '';
-    @apply block h-px w-6 bg-red-500;
+  /* Tombol timbul: bingkai tipis di luar, kilau di atas, bayangan di bawah.
+     Varian cukup mengganti empat variabel warna. */
+  .btn,
+  .raised {
+    --b1: #ffffff;
+    --b2: #eceef3;
+    --b3: #d5d9e2;
+    --glow: rgb(0 0 0 / 0.35);
+    --shine: rgb(255 255 255 / 0.44);
+    background: linear-gradient(180deg, var(--b1), var(--b2) 58%, var(--b3));
+    box-shadow: 0 0 0 4px var(--tray), inset 0 1.5px 0 var(--shine), inset 0 -2px 3px rgb(0 0 0 / 0.16), 0 14px 22px -10px var(--glow);
+    transition: filter 200ms, transform 200ms var(--ease-brand), box-shadow 200ms;
+    color: #0a0a0a;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-body-s font-semibold transition-colors duration-150 ease-brand disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm px-5 py-3 text-body-s font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+    min-height: 2.875rem;
   }
-  .btn-primary {
-    @apply btn bg-red-500 text-white hover:bg-red-600;
+  .btn:hover,
+  .raised:hover {
+    filter: brightness(1.07);
   }
+  .btn:active,
+  .raised:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 4px var(--tray), inset 0 3px 6px rgb(0 0 0 / 0.28);
+  }
+  .btn-primary,
+  .raised-red {
+    @apply btn;
+    --b1: #f43a4f;
+    --b2: #d90a20;
+    --b3: #b80518;
+    --glow: rgb(222 10 32 / 0.45);
+    color: #fff;
+  }
+  .btn-blue {
+    @apply btn;
+    --b1: #2f9bf5;
+    --b2: #0a6fd0;
+    --b3: #0759aa;
+    --glow: rgb(10 111 208 / 0.45);
+    color: #fff;
+  }
+  /* Hijau Tokopedia: khusus tombol yang membuka Tokopedia. */
+  .btn-tokped {
+    @apply btn;
+    --b1: #17b32a;
+    --b2: #058a12;
+    --b3: #04720e;
+    --glow: rgb(3 172 14 / 0.4);
+    color: #fff;
+  }
+  .btn-white,
   .btn-dark {
-    @apply btn bg-ink-950 text-ink-0 hover:bg-ink-800;
+    @apply btn;
   }
   .btn-outline {
-    @apply btn border border-ink-300 bg-transparent text-ink-950 hover:border-ink-950 hover:bg-ink-100;
+    @apply btn;
+  }
+  .dark .btn-outline,
+  .btn-ghost-light {
+    --b1: #363636;
+    --b2: #232323;
+    --b3: #191919;
+    --shine: rgb(255 255 255 / 0.2);
+    color: #fff;
   }
   .btn-ghost-light {
-    @apply btn border border-ink-700 text-ink-0 hover:bg-ink-850;
+    @apply btn;
+  }
+  /* Pilihan kategori: satu wadah, pilihan aktif terlihat timbul. */
+  .seg {
+    @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-ink-200/60 p-1.5;
+    scrollbar-width: none;
+  }
+  .seg > button {
+    @apply shrink-0 rounded-sm px-4 py-2.5 text-body-s font-semibold text-ink-500 transition-colors duration-150 hover:text-ink-950;
+  }
+  .seg > [aria-selected='true'],
+  .seg > [aria-selected='true']:hover,
+  .seg > [aria-pressed='true'],
+  .seg > [aria-pressed='true']:hover {
+    background: linear-gradient(180deg, #fff, #eceef3 58%, #dde0e8);
+    box-shadow: inset 0 1.5px 0 #fff, 0 4px 10px -2px rgb(0 0 0 / 0.3);
+    color: #0a0a0a;
   }
   .chip {
     @apply inline-flex items-center gap-2 rounded-full border border-ink-200 bg-ink-0 px-3 py-1.5 text-caption font-medium text-ink-950;
@@ -99,21 +201,32 @@ html.dark {
   .card {
     @apply rounded-lg border border-ink-200 bg-ink-0;
   }
+  .dark .card {
+    border-color: transparent;
+    background-color: rgb(var(--card));
+  }
   .card-hover {
     @apply transition-[transform,box-shadow,border-color] duration-250 ease-brand hover:-translate-y-1 hover:shadow-lift;
   }
   .dark .card-hover:hover {
     @apply border-ink-300;
   }
-  /* Judul kartu & angka: satu gaya untuk semua (Bebas Neue). */
+  /* Judul kartu & angka: satu gaya untuk semua (Montserrat). */
   .card-title {
-    @apply font-heading text-h4 text-ink-950;
+    @apply font-title text-h4 text-ink-950;
   }
   .card-text {
     @apply text-body-s text-ink-500;
   }
   .icon-tile {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-500;
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-sm;
+    @apply raised;
+    color: #d90a20;
+  }
+  /* Merah dan biru bergantian supaya tidak ada warna yang mendominasi. */
+  .reveal:nth-child(even) .icon-tile,
+  .card:nth-child(even) .icon-tile {
+    color: #0a6fd0;
   }
   .img-zoom img {
     @apply transition-transform duration-450 ease-brand;
@@ -125,22 +238,22 @@ html.dark {
     @apply w-full text-left text-body-s;
   }
   .table-clean th {
-    @apply bg-ink-50 px-4 py-3 text-caption font-bold uppercase tracking-wider text-ink-500;
+    @apply bg-ink-50 px-4 py-3 text-caption font-semibold text-ink-500;
   }
   .table-clean td {
     @apply border-t border-ink-200 px-4 py-3.5 align-top;
   }
   .input {
-    @apply w-full rounded-sm border border-ink-200 bg-ink-0 px-3 py-2.5 text-body-s text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none;
+    @apply w-full rounded-sm border border-ink-200 bg-ink-0 px-3 py-2.5 text-body text-ink-950 sm:text-body-s placeholder:text-ink-400 focus:border-ink-950 focus:outline-none;
   }
   .label {
     @apply mb-1.5 block text-caption font-semibold text-ink-700;
   }
   .prose-article h2 {
-    @apply mt-10 font-display text-h3 uppercase text-ink-950;
+    @apply mt-10 font-title text-h3 text-ink-950;
   }
   .prose-article h3 {
-    @apply mt-8 font-display text-h4 uppercase text-ink-950;
+    @apply mt-8 font-title text-h4 text-ink-950;
   }
   .prose-article p {
     @apply mt-4 text-body-l text-ink-700;
@@ -176,15 +289,11 @@ html.dark {
   transform: none;
 }
 
+/* Cahaya tipis merah & biru di atas halaman. Netral tetap dominan. */
 .hero-glow {
   background:
-    radial-gradient(60% 50% at 50% 0%, rgba(222, 10, 32, 0.07) 0%, rgba(222, 10, 32, 0) 70%),
-    radial-gradient(40% 40% at 85% 10%, rgba(5, 143, 247, 0.05) 0%, rgba(5, 143, 247, 0) 70%);
-}
-.dark .hero-glow {
-  background:
-    radial-gradient(60% 50% at 50% 0%, rgba(222, 10, 32, 0.16) 0%, rgba(222, 10, 32, 0) 70%),
-    radial-gradient(40% 40% at 85% 10%, rgba(5, 143, 247, 0.08) 0%, rgba(5, 143, 247, 0) 70%);
+    radial-gradient(38% 60% at 12% 0%, rgba(5, 143, 247, 0.1) 0%, rgba(5, 143, 247, 0) 70%),
+    radial-gradient(38% 60% at 88% 0%, rgba(222, 10, 32, 0.1) 0%, rgba(222, 10, 32, 0) 70%);
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -208,69 +317,6 @@ html.dark {
   }
 }
 
-/* ---------- Kartu layanan bergambar (bento) ----------
-   Foto dibuat senada: sedikit desaturasi + color grade merah→biru,
-   ditambah cahaya merah & biru yang bergerak pelan agar tidak monoton. */
-.tile-media {
-  filter: saturate(0.55) contrast(1.08) brightness(0.78);
-  transform: scale(1.04);
-  transition: transform 900ms var(--ease-brand), filter 600ms var(--ease-brand);
-}
-.group:hover .tile-media {
-  transform: scale(1.1);
-  filter: saturate(0.8) contrast(1.1) brightness(0.88);
-}
-.tile-grade {
-  background: linear-gradient(135deg, rgba(222, 10, 32, 0.55) 0%, rgba(222, 10, 32, 0) 45%, rgba(5, 143, 247, 0) 55%, rgba(5, 143, 247, 0.55) 100%);
-  mix-blend-mode: soft-light;
-}
-.tile-glow {
-  pointer-events: none;
-  position: absolute;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  filter: blur(60px);
-  opacity: 0.45;
-  mix-blend-mode: screen;
-  transition: opacity 600ms var(--ease-brand);
-}
-.tile-glow--red {
-  background: rgb(222 10 32);
-  top: -25%;
-  left: -20%;
-  animation: tile-drift-a 14s ease-in-out infinite alternate;
-}
-.tile-glow--blue {
-  background: rgb(5 143 247);
-  bottom: -30%;
-  right: -20%;
-  opacity: 0.35;
-  animation: tile-drift-b 16s ease-in-out infinite alternate;
-}
-.group:hover .tile-glow {
-  opacity: 0.6;
-}
-/* Garis gradasi tipis di tepi atas kartu, bergeser pelan */
-.tile-line {
-  background: linear-gradient(90deg, transparent, rgb(222 10 32), rgb(5 143 247), transparent);
-  background-size: 200% 100%;
-  animation: tile-line 6s linear infinite;
-  opacity: 0.7;
-}
-@keyframes tile-drift-a {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(35%, 25%) scale(1.15); }
-}
-@keyframes tile-drift-b {
-  from { transform: translate(0, 0) scale(1.1); }
-  to { transform: translate(-30%, -20%) scale(0.95); }
-}
-@keyframes tile-line {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-
 @media print {
   html.dark {
     --canvas: 255 255 255;
@@ -291,4 +337,37 @@ html.dark {
   header, footer, .no-print {
     display: none !important;
   }
+}
+
+/* Jalur PCB di pojok: memudar ke arah teks. */
+.pcb-corner {
+  opacity: 0.26;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
+  mask: linear-gradient(90deg, transparent, #000 45%);
+}
+
+/* Panggung gambar di halaman detail servis */
+.svc-stage {
+  background-image: radial-gradient(58% 58% at 50% 56%, var(--g), transparent);
+}
+.svc-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px dashed rgb(var(--ink-950) / 0.18);
+  animation: svc-spin 40s linear infinite;
+}
+.svc-obj {
+  padding: 15% !important;
+  animation: svc-float 6s ease-in-out infinite alternate;
+}
+@keyframes svc-spin {
+  to { rotate: 1turn; }
+}
+@keyframes svc-float {
+  to { translate: 0 -14px; }
 }

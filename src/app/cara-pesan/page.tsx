@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { ArrowUpRight, MapPin, Package, Truck } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import { waLink } from '@/lib/format';
-import { breadcrumbLd, pageMeta } from '@/lib/seo';
-import { Breadcrumbs, JsonLd, PageHero, SectionHead } from '@/components/site/ui';
+import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo';
+import { JsonLd, PageHero, SectionHead } from '@/components/site/ui';
 import { Reveal } from '@/components/site/Reveal';
 import { CtaBand, OrderSteps } from '@/components/site/sections';
 import { FaqList } from '@/components/site/Faq';
@@ -11,10 +11,11 @@ import { FaqList } from '@/components/site/Faq';
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMeta({
-  title: 'Cara Pesan Servis - Antar Langsung, Antar-Jemput, atau Ekspedisi',
+  title: 'Cara Pesan Servis: Antar, Jemput, atau Kirim',
   description:
-    'Cara memesan servis di MDFKINGPC: hubungi admin via WhatsApp, isi formulir, lalu serahkan perangkat langsung, lewat antar-jemput, atau kirim via ekspedisi dari luar kota.',
+    'Cara pesan servis di MDFKINGPC: chat admin di WhatsApp, isi formulir, lalu antar langsung, minta dijemput, atau kirim perangkat via ekspedisi.',
   path: '/cara-pesan',
+  share: 'cara-pesan',
 });
 
 export default async function CaraPesanPage() {
@@ -43,17 +44,15 @@ export default async function CaraPesanPage() {
     { q: 'Apakah harus mengisi formulir?', a: 'Ya. Formulir membantu kami mencatat data perangkat dan kendala, sehingga setiap servis memiliki nomor tiket dan invoice resmi.' },
     { q: 'Kapan saya membayar?', a: 'Pembayaran dilakukan setelah servis selesai dan invoice dikirim melalui WhatsApp.' },
     { q: 'Bagaimana jika saya batal setelah pengecekan?', a: 'Tidak apa-apa. Pengecekan gratis, perangkat dikembalikan tanpa biaya servis.' },
-    ...settings.homeFaqs.filter((f) => /lama|luar kota/i.test(f.q)),
+    ...settings.homeFaqs,
   ];
   return (
     <>
       <PageHero
-        eyebrow="Cara pesan"
+        crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Cara Pesan' }]}
         title="Cara memesan servis"
         text="Empat langkah sederhana dari konsultasi hingga perangkat kembali ke tangan Anda."
-      >
-        <Breadcrumbs items={[{ label: 'Beranda', href: '/' }, { label: 'Cara Pesan' }]} />
-      </PageHero>
+       />
 
       <section className="py-16 md:py-22">
         <div className="container">
@@ -71,12 +70,14 @@ export default async function CaraPesanPage() {
 
       <section className="bg-ink-50 py-16 md:py-22">
         <div className="container">
-          <SectionHead eyebrow="Penyerahan perangkat" title="Pilih cara menyerahkan perangkat" />
+          <SectionHead title="Pilih cara menyerahkan perangkat" />
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {methods.map((m, i) => (
               <Reveal key={m.title} delay={i * 60} className="card p-6">
-                <m.icon className="h-5 w-5 text-red-500" />
-                <h3 className="font-heading mt-5 text-h3">{m.title}</h3>
+                <span className="icon-tile">
+                  <m.icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="font-title mt-5 text-h3">{m.title}</h3>
                 <p className="mt-2 text-body-s text-ink-500">{m.text}</p>
                 {m.links.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -96,10 +97,11 @@ export default async function CaraPesanPage() {
       <section className="py-16 md:py-22">
         <div className="container grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionHead eyebrow="FAQ" title="Pertanyaan seputar pemesanan" />
+            <SectionHead title="Pertanyaan seputar pemesanan" />
           </div>
           <div className="lg:col-span-8">
             <FaqList items={faqs} />
+            <JsonLd data={faqLd(faqs)} />
           </div>
         </div>
       </section>

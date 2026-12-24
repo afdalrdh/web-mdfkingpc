@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import { SITE_URL, formatDate, waLink } from '@/lib/format';
+import { serviceForArticle } from '@/lib/related';
 import { renderMarkdown } from '@/lib/markdown';
-import { breadcrumbLd, pageMeta } from '@/lib/seo';
+import { articleDescription, articleShare, breadcrumbLd, pageMeta } from '@/lib/seo';
 import { Breadcrumbs, JsonLd, SectionHead, ArrowLink } from '@/components/site/ui';
 import { ArticleCard, ServiceMiniCard } from '@/components/site/cards';
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const { articles } = await getContent();
   const a = articles.find((x) => x.slug === params.slug);
   if (!a) return {};
-  const m = pageMeta({ title: a.title, description: a.excerpt, path: `/artikel/${a.slug}`, image: a.image });
+  const m = pageMeta({ title: a.title, description: articleDescription(a), path: `/artikel/${a.slug}`, share: articleShare(a) });
   return { ...m, openGraph: { ...m.openGraph, type: 'article', publishedTime: a.date } };
 }
 
@@ -30,14 +31,14 @@ export default async function ArticleDetail({ params }: { params: { slug: string
   const a = articles.find((x) => x.slug === params.slug && x.published);
   if (!a) notFound();
   const more = articles.filter((x) => x.published && x.slug !== a.slug).slice(0, 3);
-  const svc = services.find((s) => s.name.toLowerCase().includes(a.category.toLowerCase().split(' ')[0])) || services[0];
+  const svc = serviceForArticle(a, services);
 
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: a.title,
     description: a.excerpt,
-    image: a.image.startsWith('http') ? a.image : `${SITE_URL}${a.image}`,
+    image: articleShare(a).url,
     datePublished: a.date,
     author: { '@type': 'Organization', name: 'MDFKINGPC' },
     publisher: { '@type': 'Organization', name: 'MDFKINGPC', logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` } },
@@ -59,7 +60,7 @@ export default async function ArticleDetail({ params }: { params: { slug: string
           </div>
           <div className="container max-w-5xl">
             <div className="relative aspect-video overflow-hidden rounded-lg bg-ink-100">
-              <Image src={a.image} alt={a.title} fill priority sizes="(min-width:1024px) 1000px, 100vw" className="object-cover" />
+              <Image src={a.image} alt={a.title} fill priority sizes="(min-width:1024px) 70vw, 100vw" className="object-cover" />
             </div>
           </div>
         </header>
@@ -67,9 +68,9 @@ export default async function ArticleDetail({ params }: { params: { slug: string
           <div className="prose-article lg:col-span-8">{renderMarkdown(a.body)}</div>
           <aside className="lg:col-span-4">
             <div className="sticky top-24 space-y-4">
-              <div className="card bg-ink-950 p-6 text-ink-0">
-                <h2 className="font-heading text-h3">Perlu bantuan?</h2>
-                <p className="mt-2 text-body-s text-ink-300">Kirim foto atau video kendala, admin akan membantu memperkirakan biaya.</p>
+              <div className="card p-6">
+                <h2 className="font-title text-h3">Perlu bantuan?</h2>
+                <p className="mt-2 text-body-s text-ink-500">Kirim foto atau video kendala, admin akan membantu memperkirakan biaya.</p>
                 <a href={waLink(settings.whatsapp, `Halo MDFKINGPC, saya membaca artikel "${a.title}" dan ingin konsultasi.`)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 w-full">
                   Konsultasi gratis <ArrowUpRight className="h-4 w-4" />
                 </a>
@@ -83,7 +84,7 @@ export default async function ArticleDetail({ params }: { params: { slug: string
       {more.length > 0 && (
         <section className="bg-ink-50 py-16 md:py-22">
           <div className="container">
-            <SectionHead eyebrow="Artikel lainnya" title="Baca juga" action={<ArrowLink href="/artikel">Semua artikel</ArrowLink>} />
+            <SectionHead title="Baca juga" action={<ArrowLink href="/artikel">Semua artikel</ArrowLink>} />
             <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
               {more.map((m) => (
                 <ArticleCard key={m.slug} a={m} />

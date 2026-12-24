@@ -152,7 +152,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
               <span className="text-caption font-bold">{ticket.id}</span>
               <span className={cx('rounded-full px-2 py-0.5 text-caption font-semibold', statusTone(ticket.status))}>{ticket.status || '-'}</span>
             </div>
-            <p className="mt-3 font-display text-h3 uppercase">{ticket.perangkat}</p>
+            <p className="mt-3 font-title text-h3">{ticket.perangkat}</p>
             <p className="text-caption text-ink-500">{ticket.kategori}</p>
             <dl className="mt-4 space-y-3 text-body-s">
               <div>
@@ -193,7 +193,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
           {/* Item invoice */}
           <section className="min-w-0 space-y-5 lg:col-span-8">
             <div className="card p-5">
-              <h2 className="font-display text-h4 uppercase">Tambah cepat</h2>
+              <h2 className="font-title text-h4">Tambah cepat</h2>
               <div className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
                 {presetCats.map((c) => (
                   <button
@@ -221,7 +221,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
 
             <div className="card divide-y divide-ink-200">
               <div className="flex items-center justify-between p-5">
-                <h2 className="font-display text-h4 uppercase">Rincian invoice</h2>
+                <h2 className="font-title text-h4">Rincian invoice</h2>
                 <span className="text-caption text-ink-500">{items.length} item</span>
               </div>
               {items.length === 0 && <p className="p-5 text-body-s text-ink-500">Belum ada item. Pilih dari tambah cepat atau tambahkan item lain.</p>}
@@ -335,11 +335,11 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
           </section>
 
           {/* Total menempel */}
-          <div className="fixed inset-x-0 bottom-16 z-20 border-t border-ink-200 bg-ink-0 px-4 py-3 sm:bottom-0 lg:col-span-12">
+          <div className="fixed inset-x-0 bottom-16 z-20 border-t border-ink-200 bg-ink-0 px-4 py-3 sm:bottom-0 lg:left-60 lg:col-span-12">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
               <div>
                 <p className="text-caption text-ink-500">Total</p>
-                <p className="font-display text-h3">{rupiah(total)}</p>
+                <p className="font-title text-h3">{rupiah(total)}</p>
               </div>
               <button type="button" onClick={save} disabled={saving} className="btn-primary px-6">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}

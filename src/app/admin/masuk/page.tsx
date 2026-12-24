@@ -46,7 +46,7 @@ function PinPad() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-ink-950 px-6 py-10 text-ink-0">
       <Image src="/logo-mark-white.png" alt="MDFKINGPC" width={56} height={53} priority />
-      <h1 className="mt-6 font-display text-h2-sm uppercase">Masuk admin</h1>
+      <h1 className="mt-6 font-title text-h3">Masuk admin</h1>
       <p className="mt-2 text-body-s text-ink-400">Masukkan PIN untuk mengelola invoice dan konten.</p>
       <div className="mt-8 flex h-4 items-center gap-3" aria-live="polite" aria-label={`${pin.length} digit dimasukkan`}>
         {Array.from({ length: Math.max(6, pin.length) }).map((_, i) => (
@@ -56,14 +56,14 @@ function PinPad() {
       <p className="mt-4 h-5 text-body-s text-red-400">{err}</p>
       <div className="mt-4 grid w-full max-w-xs grid-cols-3 gap-3">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button key={d} type="button" onClick={() => press(d)} className="h-16 rounded-md bg-ink-900 font-display text-h3 transition-colors hover:bg-ink-850 active:bg-ink-800">
+          <button key={d} type="button" onClick={() => press(d)} className="h-16 rounded-md bg-ink-900 font-title text-h3 transition-colors hover:bg-ink-850 active:bg-ink-800">
             {d}
           </button>
         ))}
         <button type="button" onClick={() => setPin((p) => p.slice(0, -1))} className="flex h-16 items-center justify-center rounded-md text-ink-400 hover:text-ink-0" aria-label="Hapus">
           <Delete className="h-6 w-6" />
         </button>
-        <button type="button" onClick={() => press('0')} className="h-16 rounded-md bg-ink-900 font-display text-h3 hover:bg-ink-850">
+        <button type="button" onClick={() => press('0')} className="h-16 rounded-md bg-ink-900 font-title text-h3 hover:bg-ink-850">
           0
         </button>
         <button

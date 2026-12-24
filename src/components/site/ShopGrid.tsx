@@ -4,7 +4,6 @@ import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import type { Product } from '@/content/types';
 import { ProductCard } from './cards';
-import { cx } from '@/lib/format';
 
 const SORTS = [
   { id: 'unggulan', label: 'Unggulan' },
@@ -40,7 +39,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
   return (
     <div>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div role="tablist" aria-label="Kategori produk" className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
+        <div role="tablist" aria-label="Kategori produk" className="seg">
           {cats.map((c) => (
             <button
               key={c}
@@ -48,10 +47,6 @@ export function ShopGrid({ products }: { products: Product[] }) {
               type="button"
               aria-selected={c === cat}
               onClick={() => pick(c)}
-              className={cx(
-                'shrink-0 rounded-full border px-4 py-2 text-caption font-semibold transition-colors duration-250',
-                c === cat ? 'border-ink-950 bg-ink-950 text-ink-0' : 'border-ink-200 bg-ink-0 hover:border-ink-400',
-              )}
             >
               {c}
             </button>
@@ -59,7 +54,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
         </div>
         <label className="flex items-center gap-2 text-caption text-ink-500">
           Urutkan
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-full border border-ink-200 bg-ink-0 px-3 py-2 text-caption font-semibold text-ink-950">
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-sm border border-ink-200 bg-card px-3 py-2.5 text-body-s font-semibold text-ink-950">
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.label}
@@ -69,7 +64,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
         </label>
       </div>
       <p className="mt-6 text-caption text-ink-500">{list.length} produk</p>
-      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-10 lg:grid-cols-4">
         {list.map((p, i) => (
           <ProductCard key={p.slug} p={p} priority={i < 4} />
         ))}

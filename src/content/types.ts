@@ -9,7 +9,25 @@ export interface Location {
   name: string; // "Bandung - Kopo"
   address: string;
   mapsUrl: string;
+  coords?: string; // "-6.93997, 107.58957" - titik tengah peta
   hours: string;
+}
+
+/** Slide banner beranda. badge kosong = slide biasa tanpa angka promo. */
+export interface Promo {
+  active: boolean;
+  badge: string; // "30%"
+  title: string;
+  text: string;
+  button: string;
+  image: string;
+  message: string; // pesan WhatsApp yang terisi otomatis
+}
+
+export interface Testimonial {
+  name: string;
+  service: string;
+  quote: string;
 }
 
 export interface Settings {
@@ -21,13 +39,18 @@ export interface Settings {
   email: string;
   tokopediaUrl: string;
   locations: Location[];
-  heroPill: string;
   heroTitle: string;
   heroTitleAccent: string;
   heroSubtitle: string;
-  promoNote: string;
   ctaTitle: string;
   ctaText: string;
+  promos: Promo[];
+  ratingValue: string; // "4,9"
+  ratingCount: number;
+  reviewCount: number;
+  soldCount: number;
+  ratingStars: string; // jumlah bintang 5, 4, 3, 2, 1: "348, 19, 8, 4, 1"
+  testimonials: Testimonial[];
   homeFaqs: Faq[];
   aboutTitle: string;
   aboutText: string;
@@ -47,6 +70,15 @@ export interface CaseStudy {
   desc: string;
   image: string;
   rows: { label: string; amount: string }[];
+}
+
+export interface PcBuild {
+  tier: string; // "Low", "Mid", "High"
+  title: string;
+  price: string; // kisaran total komponen
+  target: string;
+  specs: { label: string; value: string }[];
+  note: string;
 }
 
 export interface Service {
@@ -70,6 +102,8 @@ export interface Service {
   brands: string[];
   caseStudy?: CaseStudy | null;
   faqs: Faq[];
+  buildsNote?: string; // catatan di bawah rekomendasi rakitan
+  builds?: PcBuild[]; // khusus halaman rakit PC
   ctaTitle: string;
   showOnHome: boolean;
 }

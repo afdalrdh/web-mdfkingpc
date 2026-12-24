@@ -10,7 +10,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
   return (
     <div>
       <div className="relative aspect-square overflow-hidden rounded-lg bg-ink-100 md:aspect-5/4">
-        <Image key={list[i]} src={list[i]} alt={alt} fill priority sizes="(min-width:1024px) 640px, 100vw" className="object-cover" />
+        <Image key={list[i]} src={list[i]} alt={alt} fill priority sizes="(min-width:1024px) 43vw, 100vw" className="object-cover" />
       </div>
       {list.length > 1 && (
         <div className="mt-3 grid grid-cols-4 gap-3">

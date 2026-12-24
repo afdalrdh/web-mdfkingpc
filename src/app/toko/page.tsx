@@ -2,16 +2,17 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getContent } from '@/lib/content';
 import { breadcrumbLd, pageMeta } from '@/lib/seo';
-import { Breadcrumbs, JsonLd, PageHero } from '@/components/site/ui';
+import { JsonLd, PageHero } from '@/components/site/ui';
 import { ShopGrid } from '@/components/site/ShopGrid';
 import { CtaBand } from '@/components/site/sections';
 
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMeta({
-  title: 'Toko - PC Rakitan, Keyboard, Keycaps, Switch & Mouse',
+  title: 'Toko PC Rakitan, Keyboard & Keycaps Bandung',
   description: 'Belanja PC rakitan, keyboard mechanical, keycaps, switch, mouse, dan komponen upgrade dari MDFKINGPC. Pembelian melalui Tokopedia resmi.',
   path: '/toko',
+  share: 'toko',
 });
 
 export default async function TokoPage() {
@@ -19,12 +20,10 @@ export default async function TokoPage() {
   return (
     <>
       <PageHero
-        eyebrow="Toko"
+        crumbs={[{ label: 'Beranda', href: '/' }, { label: 'Toko' }]}
         title="Toko MDFKINGPC"
         text="PC rakitan, keyboard, keycaps, switch, dan aksesoris pilihan. Pembelian dan pembayaran melalui Tokopedia resmi MDFKINGPC."
-      >
-        <Breadcrumbs items={[{ label: 'Beranda', href: '/' }, { label: 'Toko' }]} />
-      </PageHero>
+       />
       <section className="py-12 md:py-16">
         <div className="container">
           <Suspense fallback={null}>

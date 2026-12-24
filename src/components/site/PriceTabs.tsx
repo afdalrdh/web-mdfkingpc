@@ -6,8 +6,8 @@ import { cx } from '@/lib/format';
 
 export function PriceTable({ g }: { g: PriceGroup }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-ink-200 bg-ink-0">
-      <table className="table-clean min-w-table">
+    <div className="overflow-x-auto rounded-md bg-card ring-1 ring-inset ring-ink-200/70">
+      <table className={cx('table-clean', g.columns.length > 2 && 'min-w-table')}>
         <thead>
           <tr>
             {g.columns.map((c) => (
@@ -39,7 +39,7 @@ export function PriceTabs({ groups }: { groups: PriceGroup[] }) {
   if (!g) return null;
   return (
     <div>
-      <div role="tablist" aria-label="Kategori harga" className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
+      <div role="tablist" aria-label="Kategori harga" className="seg">
         {groups.map((x) => (
           <button
             key={x.id}
@@ -47,10 +47,6 @@ export function PriceTabs({ groups }: { groups: PriceGroup[] }) {
             type="button"
             aria-selected={x.id === g.id}
             onClick={() => setActive(x.id)}
-            className={cx(
-              'shrink-0 rounded-full border px-4 py-2 text-caption font-semibold transition-colors duration-250',
-              x.id === g.id ? 'border-ink-950 bg-ink-950 text-ink-0' : 'border-ink-200 bg-ink-0 text-ink-950 hover:border-ink-400',
-            )}
           >
             {x.tab}
           </button>

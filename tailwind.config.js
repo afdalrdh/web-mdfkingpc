@@ -1,12 +1,13 @@
 /** @type {import('tailwindcss').Config} */
-// Design system MDFKINGPC — sumber: Figma "Website – Final Semua Halaman (Claude)".
-// Aturan warna 60–30–10: netral dominan, hitam sekunder, merah hanya untuk aksi utama/sorotan.
+// Design system MDFKINGPC — sumber: Figma "OPSI D v4 – Landing Sora".
+// Aturan warna: netral dominan. Merah untuk aksi utama, biru sebagai aksen pendamping. Kuning hanya untuk angka promo & bintang.
 // Mode default: gelap (bg #0A0A0A, sama dengan konten Instagram). Mode terang tersedia lewat tombol di header.
+// Ukuran memakai rem: seluruh skala ikut membesar di layar 2K/4K (lihat globals.css).
 module.exports = {
+  corePlugins: { container: false },
   darkMode: 'class',
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
-    container: { center: true, padding: { DEFAULT: '20px', md: '32px', xl: '40px' }, screens: { '2xl': '1280px' } },
     extend: {
       colors: {
         red: {
@@ -25,30 +26,31 @@ module.exports = {
         green: { 500: '#22C55E', 600: '#16A34A' },
       },
       fontFamily: {
-        display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+        display: ['var(--font-sora)', 'Montserrat', 'system-ui', 'sans-serif'],
         sans: ['Montserrat', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        display: ['96px', { lineHeight: '0.92' }],
-        h1: ['72px', { lineHeight: '0.95' }],
-        'h1-sm': ['48px', { lineHeight: '0.95' }],
-        h2: ['52px', { lineHeight: '1' }],
-        'h2-sm': ['38px', { lineHeight: '1' }],
-        h3: ['30px', { lineHeight: '1.05' }],
-        h4: ['22px', { lineHeight: '1.1' }],
-        'body-l': ['18px', { lineHeight: '1.6' }],
-        body: ['16px', { lineHeight: '1.6' }],
-        'body-s': ['14px', { lineHeight: '1.55' }],
-        caption: ['12px', { lineHeight: '1.5' }],
-        overline: ['12px', { lineHeight: '1.2', letterSpacing: '0.12em' }],
-        logo: ['15px', { lineHeight: '1' }],
-        micro: ['8px', { lineHeight: '1' }],
+        display: ['4.75rem', { lineHeight: '1.06' }],
+        h1: ['3.5rem', { lineHeight: '1.08' }],
+        'h1-sm': ['2.25rem', { lineHeight: '1.12' }],
+        h2: ['2.75rem', { lineHeight: '1.1' }],
+        'h2-sm': ['1.875rem', { lineHeight: '1.15' }],
+        h3: ['1.375rem', { lineHeight: '1.3' }],
+        h4: ['1.0625rem', { lineHeight: '1.35' }],
+        'body-l': ['1.125rem', { lineHeight: '1.6' }],
+        body: ['1rem', { lineHeight: '1.6' }],
+        'body-s': ['0.875rem', { lineHeight: '1.55' }],
+        caption: ['0.75rem', { lineHeight: '1.5' }],
+        overline: ['0.75rem', { lineHeight: '1.2', letterSpacing: '0.12em' }],
+        logo: ['0.9375rem', { lineHeight: '1' }],
+        micro: ['0.5rem', { lineHeight: '1' }],
       },
       letterSpacing: { micro: '0.18em' },
-      borderRadius: { sm: '8px', md: '12px', lg: '16px' },
-      spacing: { 18: '72px', 22: '88px', 30: '120px' },
+      borderRadius: { sm: '0.75rem', md: '1.125rem', lg: '1.75rem' },
+      backgroundColor: { card: 'rgb(var(--card))' },
+      spacing: { 18: '4.5rem', 22: '5.5rem', 30: '7.5rem' },
       maxWidth: { prose: '68ch' },
-      minWidth: { table: '520px' },
+      minWidth: { table: '32.5rem' },
       gridTemplateRows: { open: '1fr', closed: '0fr' },
       transitionProperty: { rows: 'grid-template-rows', lift: 'transform, box-shadow', fade: 'opacity, transform' },
       transitionTimingFunction: { brand: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { Logo } from './Logo';
 import type { Service, Settings } from '@/content/types';
@@ -6,11 +7,11 @@ import { waLink } from '@/lib/format';
 export function Footer({ settings, services }: { settings: Settings; services: Service[] }) {
   const cols = [
     {
-      title: 'Layanan',
+      title: 'Servis',
       links: services.map((s) => ({ label: s.name, href: `/layanan/${s.slug}` })),
     },
     {
-      title: 'Toko',
+      title: 'Produk',
       links: ['PC Rakitan', 'Keyboard', 'Keycaps', 'Switch', 'Mouse'].map((c) => ({ label: c, href: `/toko?kategori=${encodeURIComponent(c)}` })),
     },
     {
@@ -26,10 +27,10 @@ export function Footer({ settings, services }: { settings: Settings; services: S
     {
       title: 'Hubungi',
       links: [
-        { label: `WhatsApp ${settings.whatsappDisplay}`, href: waLink(settings.whatsapp) },
-        { label: `Instagram @${settings.instagram}`, href: `https://instagram.com/${settings.instagram}` },
+        { label: settings.whatsappDisplay, href: waLink(settings.whatsapp) },
+        { label: `@${settings.instagram}`, href: `https://instagram.com/${settings.instagram}` },
         { label: settings.email, href: `mailto:${settings.email}` },
-        { label: 'Tokopedia MDFKINGPC', href: settings.tokopediaUrl },
+        { label: 'Toko Tokopedia', href: settings.tokopediaUrl },
       ],
     },
   ];
@@ -39,20 +40,26 @@ export function Footer({ settings, services }: { settings: Settings; services: S
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo dark />
-            <p className="mt-5 max-w-xs text-body-s text-ink-400">
+            <p className="mt-6 max-w-xs text-body-s text-ink-400">
               Servis mouse, keyboard, joystick, laptop, dan PC di Bandung dan Cimahi.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-[1fr_1fr_1fr_1.4fr] lg:col-span-8 xl:gap-x-10">
             {cols.map((c) => (
-              <div key={c.title}>
+              <div key={c.title} className="min-w-0 break-words">
                 <p className="text-body-s font-semibold">{c.title}</p>
                 <ul className="mt-4 space-y-2.5">
                   {c.links.map((l) => (
                     <li key={l.label}>
                       {l.href.startsWith('http') || l.href.startsWith('mailto') ? (
                         <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-body-s text-ink-400 transition-colors hover:text-ink-0">
-                          {l.label}
+                          {/* Email boleh turun baris hanya di depan tanda @ */}
+                          {l.label.split(/(?=@)/).map((part, i) => (
+                            <Fragment key={i}>
+                              {i > 0 && <wbr />}
+                              {part}
+                            </Fragment>
+                          ))}
                         </a>
                       ) : (
                         <Link href={l.href} className="text-body-s text-ink-400 transition-colors hover:text-ink-0">

@@ -20,7 +20,7 @@ export function FaqList({ items }: { items: Faq[] }) {
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? -1 : i)}
               >
-                <span className="font-display text-h4 uppercase text-ink-950">{f.q}</span>
+                <span className="font-title text-h4 text-ink-950">{f.q}</span>
                 {isOpen ? <Minus className="h-5 w-5 shrink-0 text-red-500" /> : <Plus className="h-5 w-5 shrink-0 text-ink-500" />}
               </button>
             </h3>

@@ -29,7 +29,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
     <button
       type="button"
       onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
-      className={`flex h-10 w-10 items-center justify-center rounded-full border border-ink-200 text-ink-700 transition-colors duration-150 hover:border-ink-400 hover:text-ink-950 ${className}`}
+      className={`${className || 'flex'} h-10 w-10 items-center justify-center rounded-sm text-ink-500 transition-colors duration-150 hover:text-ink-950`}
       aria-label="Ganti mode terang/gelap"
       title="Ganti mode terang/gelap"
     >

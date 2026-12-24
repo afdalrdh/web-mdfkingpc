@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowUpRight, Check, CreditCard, ShieldCheck, Truck } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import { SITE_URL, rupiah, waLink } from '@/lib/format';
-import { breadcrumbLd, pageMeta } from '@/lib/seo';
+import { breadcrumbLd, pageMeta, productDescription, productReady, productShare } from '@/lib/seo';
 import { ArrowLink, Breadcrumbs, JsonLd, SectionHead } from '@/components/site/ui';
 import { ProductGallery } from '@/components/site/ProductGallery';
 import { ProductTabs } from '@/components/site/ProductTabs';
@@ -20,10 +20,11 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const { products } = await getContent();
+  const { products, settings } = await getContent();
   const p = products.find((x) => x.slug === params.slug);
   if (!p) return {};
-  return pageMeta({ title: `${p.name} - ${rupiah(p.price)}`, description: p.summary, path: `/toko/${p.slug}`, image: p.images[0] });
+  const meta = pageMeta({ title: `${p.name} - ${rupiah(p.price)}`, description: productDescription(p), path: `/toko/${p.slug}`, share: productShare(p) });
+  return productReady(p, settings) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 export default async function ProductDetail({ params }: { params: { slug: string } }) {
@@ -42,7 +43,8 @@ export default async function ProductDetail({ params }: { params: { slug: string
     description: p.summary,
     image: p.images.map((i) => (i.startsWith('http') ? i : `${SITE_URL}${i}`)),
     category: p.category,
-    brand: { '@type': 'Brand', name: 'MDFKINGPC' },
+    // Hanya PC rakitan yang benar-benar buatan MDFKINGPC.
+    ...(p.category === 'PC Rakitan' ? { brand: { '@type': 'Brand', name: 'MDFKINGPC' } } : {}),
     offers: {
       '@type': 'Offer',
       price: p.price,
@@ -69,7 +71,7 @@ export default async function ProductDetail({ params }: { params: { slug: string
                 </span>
               </div>
               <h1 className="font-heading mt-5 text-h1-sm md:text-h1">{p.name}</h1>
-              <p className="font-heading mt-3 text-h2-sm">
+              <p className="font-title mt-4 text-[1.75rem] leading-tight">
                 {p.priceStrike > p.price && <span className="mr-3 text-ink-400 line-through">{rupiah(p.priceStrike)}</span>}
                 {rupiah(p.price)}
               </p>
@@ -84,7 +86,7 @@ export default async function ProductDetail({ params }: { params: { slug: string
                 </ul>
               )}
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <a href={tokped} target="_blank" rel="noopener noreferrer" className={`btn-primary ${soldOut ? 'pointer-events-none opacity-50' : ''}`} aria-disabled={soldOut}>
+                <a href={tokped} target="_blank" rel="noopener noreferrer" className={`btn-tokped ${soldOut ? 'pointer-events-none opacity-50' : ''}`} aria-disabled={soldOut}>
                   {soldOut ? 'Stok habis' : 'Beli di Tokopedia'} <ArrowUpRight className="h-4 w-4" />
                 </a>
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline">
@@ -120,7 +122,7 @@ export default async function ProductDetail({ params }: { params: { slug: string
       {related.length > 0 && (
         <section className="py-16 md:py-22">
           <div className="container">
-            <SectionHead eyebrow="Produk lainnya" title="Mungkin Anda juga suka" action={<ArrowLink href="/toko">Lihat semua produk</ArrowLink>} />
+            <SectionHead title="Mungkin Anda juga suka" action={<ArrowLink href="/toko">Lihat semua produk</ArrowLink>} />
             <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
               {related.map((r, i) => (
                 <Reveal key={r.slug} delay={i * 60}>
@@ -133,12 +135,12 @@ export default async function ProductDetail({ params }: { params: { slug: string
       )}
 
       <StickyBar label={p.name} value={rupiah(p.price)}>
-        <a href={tokped} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 px-4 py-2.5">
+        <a href={tokped} target="_blank" rel="noopener noreferrer" className="btn-tokped shrink-0 px-4 py-2.5">
           Beli <ArrowUpRight className="h-4 w-4" />
         </a>
       </StickyBar>
 
-      <JsonLd data={productLd} />
+      {productReady(p, settings) && <JsonLd data={productLd} />}
       <JsonLd
         data={breadcrumbLd([
           { name: 'Beranda', path: '/' },

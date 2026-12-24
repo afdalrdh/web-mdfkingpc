@@ -14,7 +14,7 @@ Semua konten website dan invoice disimpan di spreadsheet **Servis MDFKINGPC** ya
    - `ADMIN_PIN` = PIN untuk masuk admin
    - `SHEETS_API_URL` = Web app URL dari langkah 4
    - `SHEETS_API_KEY` = kata sandi dari langkah 3
-   - `NEXT_PUBLIC_SITE_URL` = `https://web-mdfkingpc.vercel.app` (ganti ke `https://mdfkingpc.com` setelah domain aktif)
+   - `NEXT_PUBLIC_SITE_URL` = `https://www.mdfkingpc.store`
 6. **Redeploy** project di Vercel.
 
 > Script ini tidak mengubah Apps Script invoice yang sudah ada. Ia hanya membaca `Master_Servis`, menulis ke `Tabel_Detail_Invoice`, dan membuat tab baru `Website_CMS` untuk konten website.
@@ -33,32 +33,43 @@ Menyimpan ulang tiket yang sama akan mengganti item invoice tiket itu (tidak dob
 
 ## 3. Mengubah konten website
 
-Tab **Konten** di admin:
+Buka `/admin/konten`. Menunya mengikuti bagian website:
 
-| Bagian | Isi |
+| Menu | Isi |
 | --- | --- |
-| Produk | Nama, harga, stok, foto (bisa unggah dari HP), spesifikasi, link Tokopedia, tampil di beranda |
-| Layanan | Halaman `/layanan/...`: judul, teks, daftar masalah, FAQ, judul & deskripsi SEO |
-| Daftar harga | Tabel harga (beranda, halaman Harga, halaman layanan) |
-| Artikel | Tulisan panduan. Format: `## Subjudul`, `- poin`, `1. nomor`, `**tebal**`, `[teks](https://link)` |
+| Banner & promo | Slide foto di paling atas beranda. Matikan sakelarnya saat promo berakhir |
+| Teks beranda | Judul utama dan ajakan chat |
+| Testimoni | Ulasan pelanggan dan angka rating Tokopedia |
+| Kontak & lokasi | WhatsApp, Instagram, email, alamat, jam buka |
+| Tentang & tanya jawab | Halaman Tentang dan FAQ |
+| Produk | Harga, stok, dan "Di beranda" bisa diubah langsung dari daftar. Tekan Ubah untuk foto dan spesifikasi |
+| Halaman servis | Isi halaman tiap servis, termasuk judul dan deskripsi di Google |
+| Daftar harga | Tabel harga. Bisa tempel langsung dari Excel atau Google Sheets |
+| Artikel | Tulisan panduan, dengan tombol Subjudul, Tebal, Poin, Link, dan Lihat hasil |
 | Item invoice cepat | Tombol "Tambah cepat" di halaman invoice |
-| Pengaturan umum | WhatsApp, Instagram, email, Tokopedia, alamat, teks beranda, FAQ, halaman Tentang |
 
-Pertama kali, konten masih bawaan dari kode. Buka tiap bagian lalu tekan **Simpan** agar tersimpan ke Google Sheets. Setelah disimpan, website diperbarui otomatis dalam beberapa detik.
+Cara menyimpan: setelah ada yang diubah, bilah **Belum disimpan** muncul di bawah. Tekan **Simpan** (atau Ctrl+S). Beberapa bagian bisa diubah dulu lalu disimpan sekaligus. Website ikut berubah dalam beberapa detik.
 
-Foto yang diunggah dari admin disimpan di Google Drive folder **MDFKINGPC Website** (otomatis dibuat, dibagikan "siapa saja yang punya link").
+Bagian yang sudah pernah disimpan dibaca dari Google Sheets, bukan dari kode. Kalau setelah update kode isinya masih versi lama, buka bagian itu, tekan **Pakai isi bawaan website untuk bagian ini**, periksa, lalu Simpan.
 
-## 4. Yang perlu dicek sebelum dipromosikan
+Foto yang diunggah disimpan di Google Drive folder **MDFKINGPC Website**.
 
-- [ ] Link Tokopedia toko dan setiap produk (sekarang `https://www.tokopedia.com/mdfkingpc` sebagai contoh).
-- [ ] Produk di Toko masih **data contoh** (harga & spesifikasi). Ganti dengan produk asli.
+## 4. Google dan preview link
+
+- **Preview WhatsApp:** setiap halaman punya gambar 1200x630 di `public/og`. Produk atau artikel baru memakai fotonya sendiri secara otomatis.
+- WhatsApp menyimpan preview lama untuk sementara. Untuk mengetes ulang, tambahkan `?v=2` di belakang link.
+- **Google Search Console** (sekali saja): buka https://search.google.com/search-console, tambah properti `https://www.mdfkingpc.store`, pilih verifikasi **Tag HTML**, salin nilai `content`, isi di Vercel sebagai `GOOGLE_SITE_VERIFICATION`, lalu Redeploy. Setelah terverifikasi, kirim `sitemap.xml` di menu Sitemap.
+- Produk yang belum punya link Tokopedia sendiri tidak didaftarkan ke Google. Isi link-nya di admin, nanti otomatis ikut.
+
+Yang masih perlu dicek:
+
+- [ ] Produk di Toko masih **data contoh** (harga, spesifikasi, link). Ganti dengan produk asli.
 - [ ] Alamat Cimahi: website memakai "Jl. Terusan Karang Sari No.312, Melong", invoice memakai "Jl. Kebon kopi, Blok Citopeng No 312". Samakan.
-- [ ] Jam buka di Pengaturan umum → Lokasi.
-- [ ] Jawaban FAQ (lama servis, biaya antar-jemput, metode pembayaran).
+- [ ] Jam buka dan jawaban FAQ.
 
 ## 5. Catatan teknis
 
-- Next.js 14 (App Router) + Tailwind. Font Bebas Neue + Montserrat (self-host via `@fontsource`).
+- Next.js 14 (App Router) + Tailwind. Font Sora (judul) + Montserrat, disimpan di project.
 - Konten dibaca dari Sheets dan di-cache 5 menit; disegarkan otomatis saat disimpan dari admin. Jika Sheets tidak bisa diakses, website tetap tampil memakai konten bawaan (`src/content/defaults.ts`).
 - SEO: metadata per halaman, sitemap `/sitemap.xml`, `robots.txt`, schema LocalBusiness, Service, FAQPage, Product, Article, Breadcrumb. Halaman admin `noindex`.
 - Halaman lama (`/blog`, `/tentang-kami`, `/pemesanan`, `/rakit-pc`, dll.) dialihkan ke halaman baru. Endpoint API lama dinonaktifkan (410). File komponen lama (`Navbar.tsx`, `AuthModal.tsx`, `mockData.ts`, `prisma/`, dll.) sudah tidak dipakai dan aman dihapus.

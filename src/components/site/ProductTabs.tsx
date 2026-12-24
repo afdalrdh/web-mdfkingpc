@@ -56,7 +56,7 @@ export function ProductTabs({ p }: { p: Product }) {
         </div>
         {p.suitableFor.length > 0 && (
           <div className="lg:col-span-5">
-            <h3 className="font-heading text-h3">Cocok untuk</h3>
+            <h3 className="font-title text-h3">Cocok untuk</h3>
             <ul className="mt-4 space-y-3">
               {p.suitableFor.map((s) => (
                 <li key={s} className="flex items-start gap-3 text-body-s">

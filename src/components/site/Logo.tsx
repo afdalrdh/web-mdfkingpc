@@ -1,24 +1,13 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { cx } from '@/lib/format';
 
-/** Logo MDFKINGPC: badge "M" bermahkota + wordmark Bebas Neue (sama dengan konten IG). */
+/* eslint-disable @next/next/no-img-element */
+/** Logo MDFKINGPC (SVG). dark = selalu versi putih, untuk area yang selalu gelap seperti footer. */
 export function Logo({ dark = false, onClick }: { dark?: boolean; onClick?: () => void }) {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="MDFKINGPC - Beranda" onClick={onClick}>
-      <Image
-        src="/logo-mdfking.png"
-        alt=""
-        width={40}
-        height={40}
-        priority
-        className="h-10 w-10 rounded-sm ring-1 ring-ink-200 transition-transform duration-250 ease-brand group-hover:-rotate-3"
-      />
-      <span className="flex flex-col leading-none">
-        <span className={`font-heading text-[24px] leading-none tracking-wide ${dark ? 'text-ink-0' : 'text-ink-950'}`}>MDFKINGPC</span>
-        <span className={`mt-1 text-micro font-semibold uppercase tracking-micro ${dark ? 'text-ink-400' : 'text-ink-500'}`}>
-          Made for a King PC
-        </span>
-      </span>
+    <Link href="/" className="block shrink-0" aria-label="MDFKINGPC - Beranda" onClick={onClick}>
+      {!dark && <img src="/logo-hitam.svg" alt="" width={130} height={32} className="h-7 w-auto dark:hidden sm:h-8" />}
+      <img src="/logo-putih.svg" alt="" width={130} height={32} className={cx('h-7 w-auto sm:h-8', !dark && 'hidden dark:block')} />
     </Link>
   );
 }
