@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, Copy, ExternalLink, Loader2, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, SwitchVertical01 as ArrowUpDown, Check, ChevronDown, ChevronRight, Copy01 as Copy, LinkExternal01 as ExternalLink, Loading01 as Loader2, Plus, ReverseLeft as RotateCcw, SearchLg as Search, CheckCircle, Trash01 as Trash2, X } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
 import { api, apiQuick, forget } from '@/components/admin/api';
 import { MENUS, SECTIONS, sectionFields, type FieldGroup, type SectionDef } from '@/components/admin/schemas';
@@ -13,6 +13,7 @@ import { Previews } from '@/components/admin/Previews';
 import { defaultContent } from '@/content/defaults';
 import type { CollectionKey, SiteContent } from '@/content/types';
 import { cx, slugify } from '@/lib/format';
+import { KOLOM_HARGA, rapikanHarga } from '@/lib/harga';
 import { productReady } from '@/lib/seo';
 
 type Drafts = Partial<Record<CollectionKey, any>>;
@@ -60,6 +61,7 @@ function prepare(s: SectionDef, list: any[]): { list: any[]; error?: string; ind
     const it = { ...list[i] };
     if (!String(it[title] || '').trim()) return { list, index: i, error: `${s.label}: ada ${s.noun} yang belum diberi ${title === 'title' ? 'judul' : 'nama'}.` };
     if (s.key === 'prices' && !it.tab) it.tab = it.title;
+    if (s.key === 'prices') it.rows = it.rows.map((r: string[]) => r.map((v, j) => (KOLOM_HARGA.test(it.columns[j] || '') ? rapikanHarga(v || '') : v)));
     if (idKey && !it[idKey]) {
       const base = slugify(it[title]) || 'baru';
       let slug = base;
@@ -276,23 +278,19 @@ function Konten() {
     ].filter(Boolean) as { id: string; text: string }[];
   }, [content, drafts]);
 
-  const back = section ? (
-    <button type="button" onClick={() => go(index !== null ? section.id : undefined)} className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-sm hover:bg-ink-100', index === null && 'lg:hidden')} aria-label="Kembali">
-      <ArrowLeft className="h-5 w-5" />
-    </button>
-  ) : undefined;
+  const crumbs = section ? [{ label: 'Konten', href: '/admin/konten' }, ...(index !== null && current ? [{ label: section.label, href: `/admin/konten?b=${section.id}` }] : [])] : [];
 
   const preview = section?.previewPath && (section.single || (current && (current.slug || section.key === 'prices'))) ? section.previewPath(current) : null;
 
   return (
     <AdminFrame
       title={section ? (index !== null && current ? titleOf(current) : section.label) : 'Konten website'}
-      back={back}
+      crumbs={crumbs}
       section={section?.id}
       dirty={dirty.map((s) => s.id)}
       actions={
         preview && (
-          <a href={preview} target="_blank" className="inline-flex shrink-0 items-center gap-1.5 text-body-s font-semibold text-blue-700">
+          <a href={preview} target="_blank" className="btn-outline">
             <span className="hidden sm:inline">Lihat di website</span> <ExternalLink className="h-4 w-4" aria-label="Lihat di website" />
           </a>
         )
@@ -330,10 +328,10 @@ function Konten() {
               stored.includes(section.key) && <ResetBox onReset={resetSection} />
             ) : (
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => duplicate(index!)} className="inline-flex items-center gap-2 rounded-sm border border-ink-200 bg-ink-0 px-4 py-2.5 text-body-s font-semibold hover:border-ink-950">
+                <button type="button" onClick={() => duplicate(index!)} className="btn-outline">
                   <Copy className="h-4 w-4" /> Buat salinan
                 </button>
-                <button type="button" onClick={() => remove(index!)} className="inline-flex items-center gap-2 rounded-sm border border-ink-200 bg-ink-0 px-4 py-2.5 text-body-s font-semibold text-red-500 hover:border-red-500">
+                <button type="button" onClick={() => remove(index!)} className="btn-outline !text-red-600">
                   <Trash2 className="h-4 w-4" /> Hapus {section.noun}
                 </button>
               </div>
@@ -356,25 +354,26 @@ function Konten() {
                   setQ('');
                   setFilter('');
                 }}
-                className={cx('inline-flex h-11 items-center gap-2 rounded-sm border px-3.5 text-body-s font-semibold', sorting ? 'border-ink-950 bg-ink-950 text-ink-0' : 'border-ink-200 bg-ink-0')}
+                className={cx('btn-outline', sorting && '!bg-ink-950 !text-ink-0')}
               >
                 <ArrowUpDown className="h-4 w-4" /> {sorting ? 'Selesai' : 'Atur urutan'}
               </button>
             )}
-            <button type="button" onClick={() => addTo(section)} className="btn-blue">
+            <button type="button" onClick={() => addTo(section)} className="btn-primary">
               <Plus className="h-4 w-4" /> Tambah {section.noun}
             </button>
           </div>
           {section.filterKey && !sorting && (
             <div className="scrollbar-none mb-4 flex gap-2 overflow-x-auto">
               {['', ...Array.from(new Set(list.map((x) => x[section.filterKey!]).filter(Boolean)))].map((c) => (
-                <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)} className={cx('shrink-0 rounded-sm border px-3.5 py-2 text-caption font-semibold', filter === c ? 'border-ink-950 bg-ink-950 text-ink-0' : 'border-ink-200 bg-ink-0')}>
+                <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)} className={cx('shrink-0 rounded-sm px-2.5 py-1.5 text-body-s font-medium', filter === c ? 'bg-ink-0 text-ink-950 shadow-xs ring-1 ring-ink-200' : 'text-ink-500 hover:text-ink-950')}>
                   {c || 'Semua'}
                 </button>
               ))}
             </div>
           )}
-          <ul className="divide-y divide-ink-200 rounded-md border border-ink-200 bg-ink-0">
+          <ul className="card divide-y divide-ink-200 overflow-hidden">
+            {!sorting && <KepalaDaftar section={section} />}
             {list.map((it, i) => {
               const hay = `${titleOf(it)} ${it[section.filterKey || ''] || ''}`.toLowerCase();
               if ((q && !hay.includes(q.trim().toLowerCase())) || (filter && it[section.filterKey!] !== filter)) return null;
@@ -400,10 +399,10 @@ function Konten() {
       )}
 
       {/* Bilah simpan: hanya muncul kalau ada perubahan */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex flex-col items-center gap-2 px-3 pb-3 lg:bottom-0 lg:pb-5 lg:left-60">
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex flex-col items-center gap-2 px-3 pb-3 lg:bottom-0 lg:pb-5 lg:left-[var(--side)]">
         {toast && (
-          <div role={toast.tone === 'error' ? 'alert' : 'status'} className={cx('pointer-events-auto flex max-w-xl items-center gap-3 rounded-sm px-4 py-3 text-body-s text-white shadow-lift', toast.tone === 'error' ? 'bg-red-600' : 'bg-[#1f1f1f]')}>
-            {toast.tone === 'error' ? <AlertCircle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0" />}
+          <div role={toast.tone === 'error' ? 'alert' : 'status'} className={cx('pointer-events-auto flex max-w-xl items-center gap-3 rounded-md bg-ink-0 px-3.5 py-2.5 text-body-s shadow-pop ring-1 ring-ink-200')}>
+            {toast.tone === 'error' ? <AlertCircle className="h-5 w-5 shrink-0 text-red-500" /> : <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />}
             <span className="min-w-0">{toast.text}</span>
             {toast.undo && (
               <button
@@ -412,7 +411,7 @@ function Konten() {
                   toast.undo?.();
                   setToast(null);
                 }}
-                className="shrink-0 font-semibold underline underline-offset-4"
+                className="shrink-0 font-semibold text-blue-700"
               >
                 Urungkan
               </button>
@@ -423,7 +422,7 @@ function Konten() {
           </div>
         )}
         {dirty.length > 0 && (
-          <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2 rounded-md border border-ink-200 bg-ink-0 p-2.5 pl-4 shadow-lift">
+          <div className="pointer-events-auto flex w-full max-w-xl items-center gap-2 rounded-md border border-ink-200 bg-ink-0 p-2.5 pl-4 shadow-pop">
             <p className="min-w-0 flex-1 text-body-s">
               <span className="font-semibold">Belum disimpan</span>
               <span className="block truncate text-caption text-ink-500">{dirty.map((s) => s.label).join(', ')}</span>
@@ -452,9 +451,9 @@ function ResetBox({ onReset }: { onReset: () => void }) {
 
 /* ---------- Halaman awal konten ---------- */
 function Overview({ content, drafts, todos, dirty, onAdd }: { content: SiteContent; drafts: Drafts; todos: { id: string; text: string }[]; dirty: string[]; onAdd: (id: string) => void }) {
-  const quick = 'inline-flex items-center gap-2 rounded-sm border border-ink-200 bg-ink-0 px-4 py-3 text-body-s font-semibold hover:border-ink-950';
+  const quick = 'btn-outline';
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => onAdd('produk')} className={quick}>
           <Plus className="h-4 w-4" /> Tambah produk
@@ -493,9 +492,9 @@ function Overview({ content, drafts, todos, dirty, onAdd }: { content: SiteConte
               const v: any = drafts[s.key] ?? content[s.key];
               return (
                 <li key={s.id}>
-                  <Link href={`/admin/konten?b=${s.id}`} className="flex h-full items-start gap-4 rounded-md border border-ink-200 bg-ink-0 p-4 transition-colors hover:border-ink-950">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-ink-100">
-                      <s.icon className="h-5 w-5" />
+                  <Link href={`/admin/konten?b=${s.id}`} className="flex h-full items-start gap-4 rounded-lg border border-ink-200 bg-ink-0 p-3.5 shadow-xs transition-colors hover:border-ink-400">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-ink-500 ring-1 ring-ink-200">
+                      <s.icon className="h-[1.125rem] w-[1.125rem]" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 text-body-s font-semibold">
@@ -516,16 +515,32 @@ function Overview({ content, drafts, todos, dirty, onAdd }: { content: SiteConte
   );
 }
 
+/** Judul kolom di atas daftar. Lebarnya sama dengan kolom di Row. */
+function KepalaDaftar({ section }: { section: SectionDef }) {
+  const has = (k: string) => section.quick?.includes(k as never);
+  return (
+    <li aria-hidden className="hidden h-9 items-center gap-x-4 bg-ink-50 px-4 text-caption font-medium text-ink-500 sm:flex">
+      <span className="flex-1">Nama</span>
+      {has('price') && <span className="w-40">Harga</span>}
+      {has('priceFrom') && <span className="w-40">Harga mulai</span>}
+      {has('stock') && <span className="w-36">Stok</span>}
+      {(has('featured') || has('showOnHome')) && <span className="w-24">Di beranda</span>}
+      {!has('featured') && !has('showOnHome') && has('published') && <span className="w-24">Terbit</span>}
+      <span className="w-[3.75rem]" />
+    </li>
+  );
+}
+
 /* ---------- Satu baris daftar, dengan kolom yang bisa langsung diubah ---------- */
 function Row({ section, item, title, sorting, first, last, onOpen, onMove, onPatch }: { section: SectionDef; item: any; title: string; sorting: boolean; first: boolean; last: boolean; onOpen: () => void; onMove: (d: number) => void; onPatch: (p: any) => void }) {
   const img = section.imageKey?.(item);
   const has = (k: string) => section.quick?.includes(k as never);
   const flag = has('featured') ? (['featured', 'Di beranda'] as const) : has('showOnHome') ? (['showOnHome', 'Di beranda'] as const) : has('published') ? (['published', 'Terbit'] as const) : null;
-  const arrow = 'flex h-10 w-10 items-center justify-center rounded-sm border border-ink-200 disabled:opacity-30';
+  const arrow = 'flex h-9 w-9 items-center justify-center rounded-sm border border-ink-200 disabled:opacity-30';
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 p-3 sm:flex-nowrap sm:px-4">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 transition-colors hover:bg-ink-50 sm:flex-nowrap">
       <button type="button" onClick={onOpen} className="group flex min-w-0 flex-1 basis-full items-center gap-3 text-left sm:basis-0">
-        {section.imageKey && <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-ink-100">{img && <Image src={img} alt="" fill sizes="56px" className="object-cover" />}</span>}
+        {section.imageKey && <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-sm bg-ink-100">{img && <Image src={img} alt="" fill sizes="40px" className="object-cover" />}</span>}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body-s font-semibold group-hover:underline">{title}</span>
           {section.subtitle && <span className="block truncate text-caption text-ink-500">{section.subtitle(item)}</span>}
@@ -561,11 +576,11 @@ function Row({ section, item, title, sorting, first, last, onOpen, onMove, onPat
             </select>
           )}
           {flag && (
-            <span className="flex w-full items-center justify-between gap-2 text-caption text-ink-500 sm:w-auto sm:justify-end">
-              {flag[1]} <Toggle on={Boolean(item[flag[0]])} onChange={(v) => onPatch({ [flag[0]]: v })} label={`${flag[1]}: ${title}`} />
+            <span className="flex w-full items-center justify-between gap-2 text-caption text-ink-500 sm:w-24 sm:shrink-0">
+              <span className="sm:hidden">{flag[1]}</span> <Toggle on={Boolean(item[flag[0]])} onChange={(v) => onPatch({ [flag[0]]: v })} label={`${flag[1]}: ${title}`} />
             </span>
           )}
-          <button type="button" onClick={onOpen} aria-label={`Ubah ${title}`} className="hidden h-10 shrink-0 items-center rounded-sm border border-ink-200 px-3.5 text-caption font-semibold hover:border-ink-950 sm:flex">
+          <button type="button" onClick={onOpen} aria-label={`Ubah ${title}`} className="btn-outline !hidden !min-h-0 !py-1.5 sm:!inline-flex">
             Ubah
           </button>
         </>
@@ -603,7 +618,7 @@ function Group({ group, item, ctx, onChange }: { group: FieldGroup; item: any; c
   return (
     <section className="rounded-md border border-ink-200 bg-ink-0">
       <h2>
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5">
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
           <span>
             <span className="block font-title text-h4">{group.title}</span>
             {group.help && <span className="mt-0.5 block text-caption text-ink-500">{group.help}</span>}
@@ -612,7 +627,7 @@ function Group({ group, item, ctx, onChange }: { group: FieldGroup; item: any; c
         </button>
       </h2>
       {open && (
-        <div className="border-t border-ink-200 p-4 sm:p-5">
+        <div className="border-t border-ink-200 p-4">
           <FieldGrid fields={group.fields} item={item} onChange={onChange} ctx={ctx} hideLabel={group.fields.length === 1} />
         </div>
       )}

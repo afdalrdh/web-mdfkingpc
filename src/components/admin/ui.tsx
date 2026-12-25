@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Loader2, Plus, Trash2, X } from 'lucide-react';
+import { Loading01 as Loader2, Plus, Trash01 as Trash2, X } from '@untitledui/icons';
+import { Download01 as Download, RefreshCw01, SearchLg } from '@untitledui/icons';
+import { iconBtn } from '@/components/untitled/base';
 import { PERUSAHAAN, TEKNISI, jumlah, type Biaya, type SemuaData } from '@/lib/bisnis';
 import { cx, rupiah } from '@/lib/format';
 import { Notice } from './AdminFrame';
@@ -9,10 +11,10 @@ import { MoneyInput } from './Fields';
 
 export function Stat({ label, value, note, tone }: { label: string; value: ReactNode; note?: ReactNode; tone?: 'danger' }) {
   return (
-    <div className="card min-w-0 p-4 lg:p-5">
-      <p className="text-caption text-ink-500">{label}</p>
-      <p className={cx('mt-1 truncate font-title text-h4 lg:text-h3', tone === 'danger' && 'text-red-500')}>{value}</p>
-      {note && <p className="mt-1 text-caption text-ink-500">{note}</p>}
+    <div className="card min-w-0 px-4 py-3">
+      <p className="truncate text-caption font-medium text-ink-500">{label}</p>
+      <p className={cx('tabular mt-0.5 truncate font-title text-h3', tone === 'danger' && 'text-red-600')}>{value}</p>
+      {note && <p className="mt-0.5 truncate text-caption text-ink-500">{note}</p>}
     </div>
   );
 }
@@ -23,12 +25,11 @@ export function Kosong({ children }: { children: ReactNode }) {
 
 export function Rangka({ n = 4 }: { n?: number }) {
   return (
-    <div className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-4" role="status" aria-label="Memuat data">
+    <div className="grid animate-pulse grid-cols-2 gap-3 lg:grid-cols-4" role="status" aria-label="Memuat data">
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="h-24 rounded-lg bg-ink-200/70" />
+        <div key={i} className="h-20 rounded-lg bg-ink-200/70" />
       ))}
-      <div className="h-64 rounded-lg bg-ink-200/70 sm:col-span-2" />
-      <div className="h-64 rounded-lg bg-ink-200/70 sm:col-span-2" />
+      <div className="col-span-full h-80 rounded-lg bg-ink-200/70" />
     </div>
   );
 }
@@ -62,21 +63,26 @@ export function Modal({ title, open, onClose, onSubmit, submit, children, wide }
     }
   };
   return (
-    <dialog ref={ref} onClose={onClose} onCancel={(e) => busy && e.preventDefault()} className={cx('max-h-[92vh] overflow-y-auto rounded-lg bg-ink-0 p-0 text-ink-950 backdrop:bg-black/50', wide ? 'w-[min(94vw,44rem)]' : 'w-[min(94vw,30rem)]')}>
+    <dialog ref={ref} onClose={onClose} onCancel={(e) => busy && e.preventDefault()} className={cx('max-h-[92vh] overflow-y-auto rounded-lg bg-ink-0 p-0 text-ink-950 shadow-pop backdrop:bg-black/50', wide ? 'w-[min(94vw,44rem)]' : 'w-[min(94vw,30rem)]')}>
       {open && (
         <form onSubmit={go}>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink-200 bg-ink-0 px-5 py-4">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink-200 bg-ink-0 px-5 py-3">
             <h2 className="font-title text-h4">{title}</h2>
-            <button type="button" onClick={onClose} disabled={busy} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200" aria-label="Tutup">
+            <button type="button" onClick={onClose} disabled={busy} className={iconBtn} aria-label="Tutup">
               <X className="h-4 w-4" />
             </button>
           </div>
           <div className="space-y-4 p-5">{children}</div>
-          <div className="sticky bottom-0 space-y-3 border-t border-ink-200 bg-ink-0 px-5 py-4">
+          <div className="sticky bottom-0 space-y-3 border-t border-ink-200 bg-ink-0 px-5 py-3">
             {err && <Notice tone="error">{err}</Notice>}
-            <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />} {busy ? 'Menyimpan' : submit}
-            </button>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={onClose} disabled={busy} className="btn-outline">
+                Batal
+              </button>
+              <button type="submit" disabled={busy} className="btn-primary">
+                {busy && <Loader2 className="h-4 w-4 animate-spin" />} {busy ? 'Menyimpan' : submit}
+              </button>
+            </div>
           </div>
         </form>
       )}
@@ -146,7 +152,7 @@ export function BiayaServis({ sparepart, antar, onChange, orang }: { sparepart: 
               <span className={cx('min-w-0', jenis === 'antar' && 'sm:col-span-2')}>
                 <PilihOrang value={b.oleh} onChange={(v) => set({ oleh: v })} orang={orang} label={jenis === 'sparepart' ? 'Dibayar oleh' : 'Diantar oleh'} perusahaan={jenis === 'sparepart' ? 'Perusahaan' : undefined} />
               </span>
-              <button type="button" onClick={() => ubah(jenis, list.filter((_, k) => k !== i))} className="flex h-10 items-center justify-center text-ink-500 hover:text-red-500" aria-label="Hapus baris">
+              <button type="button" onClick={() => ubah(jenis, list.filter((_, k) => k !== i))} className="flex h-9 items-center justify-center text-ink-500 hover:text-red-500" aria-label="Hapus baris">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -184,8 +190,38 @@ export function Unduh({ nama, baris }: { nama: string; baris: () => (string | nu
     URL.revokeObjectURL(a.href);
   };
   return (
-    <button type="button" onClick={go} className="text-caption font-semibold text-blue-700 underline">
-      Unduh untuk Excel
+    <button type="button" onClick={go} className="btn-outline">
+      <Download className="h-4 w-4 text-ink-400" /> <span>Unduh<span className="hidden sm:inline"> untuk Excel</span></span>
+    </button>
+  );
+}
+
+/** Kotak pencarian. Tekan / dari mana saja untuk mulai mencari. */
+export function Cari({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== '/' || (e.target as HTMLElement).closest('input,textarea,select,dialog')) return;
+      e.preventDefault();
+      ref.current?.focus();
+    };
+    window.addEventListener('keydown', f);
+    return () => window.removeEventListener('keydown', f);
+  }, []);
+  return (
+    <span className="relative min-w-0 flex-1 basis-56">
+      <SearchLg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+      <input ref={ref} type="search" className="input !pl-9 md:!pr-9" placeholder={placeholder} aria-label={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && onChange('')} />
+      {!value && <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[4px] border border-ink-200 px-1.5 font-sans text-[0.6875rem] text-ink-500 md:block">/</kbd>}
+    </span>
+  );
+}
+
+export function MuatUlang({ loading, onClick }: { loading: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} disabled={loading} className="btn-outline !px-2.5" aria-label="Muat ulang" title="Ambil data terbaru dari Google Sheets">
+      <RefreshCw01 className={cx('h-4 w-4 text-ink-500', loading && 'animate-spin')} />
+      <span className="hidden sm:inline">{loading ? 'Memperbarui' : 'Muat ulang'}</span>
     </button>
   );
 }

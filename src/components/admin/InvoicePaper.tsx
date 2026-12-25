@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Maximize2, X } from 'lucide-react';
+import { Maximize01 as Maximize2, X } from '@untitledui/icons';
 import { INVOICE_CSS, invoiceBody, type InvoiceData } from '@/lib/invoice';
 
 const PAGE_CSS = `${INVOICE_CSS}body{background:#fff;padding:40px 44px;width:820px;box-sizing:border-box}`;

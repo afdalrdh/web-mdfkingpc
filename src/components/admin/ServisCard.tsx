@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Loader2, Pencil } from 'lucide-react';
+import { Check, Edit01 as Pencil, Loading01 as Loader2 } from '@untitledui/icons';
+import { Badge } from '@/components/untitled/base';
 import { STATUS_BARANG, STATUS_SERVIS, hariIni, jumlah, sla, tanggalPendek, transaksiTiket, type Biaya } from '@/lib/bisnis';
-import { cx, rupiah } from '@/lib/format';
+import { rupiah } from '@/lib/format';
 import type { Line } from '@/lib/invoice';
 import { Notice } from './AdminFrame';
 import { LunasForm, tebakBiaya } from './LunasForm';
@@ -69,12 +70,12 @@ export function ServisCard({ id, items, total, itemsDirty, onStatus }: { id: str
 
   return (
     <section className="card divide-y divide-ink-200">
-      <div className="p-5">
+      <div className="p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-title text-h4">Status servis</h2>
-          {s && <span className={cx('text-caption font-semibold', s.telat ? 'text-red-500' : 'text-ink-500')}>{s.teks}</span>}
+          {s && <Badge color={s.telat ? 'red' : 'gray'}>{s.teks}</Badge>}
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Status pengerjaan">
             <select className="input" value={f.status} onChange={(e) => set({ status: e.target.value })}>
               {!STATUS_SERVIS.includes(f.status) && <option value={f.status}>{f.status || 'Belum diisi'}</option>}
@@ -104,18 +105,18 @@ export function ServisCard({ id, items, total, itemsDirty, onStatus }: { id: str
           </Field>
         </div>
         {berubah.length > 0 && (
-          <button type="button" onClick={simpan} disabled={busy} className="btn-dark mt-4 w-full sm:w-auto">
+          <button type="button" onClick={simpan} disabled={busy} className="btn-primary mt-4 w-full sm:w-auto">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Simpan status
           </button>
         )}
         {note && <div className="mt-4"><Notice tone={note.tone}>{note.text}</Notice></div>}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="min-w-0">
           <h2 className="font-title text-h4">Biaya & pembayaran</h2>
           {lunas ? (
-            <p className="mt-1 text-body-s text-green-600">
+            <p className="mt-1 text-body-s text-emerald-700">
               {me.bisa('keuangan') || trx!.pemasukan ? `Lunas ${rupiah(trx!.pemasukan)}` : 'Lunas'} · {tanggalPendek(trx!.tanggal)}
               {trx!.tiket.includes(',') && ` · gabungan ${trx!.tiket}`}
             </p>
@@ -128,12 +129,12 @@ export function ServisCard({ id, items, total, itemsDirty, onStatus }: { id: str
         </div>
         <div className="flex flex-wrap gap-2">
           {!lunas && (
-            <button type="button" onClick={bukaBiaya} className="btn-outline px-4">
+            <button type="button" onClick={bukaBiaya} className="btn-outline">
               <Pencil className="h-4 w-4" /> Biaya servis
             </button>
           )}
           {me.bisa('keuangan') && (
-            <button type="button" onClick={() => setModal('lunas')} className={cx('px-4', lunas ? 'btn-outline' : 'btn-dark')} disabled={itemsDirty && !lunas} title={itemsDirty && !lunas ? 'Simpan invoice dulu' : undefined}>
+            <button type="button" onClick={() => setModal('lunas')} className={lunas ? 'btn-outline' : 'btn-primary'} disabled={itemsDirty && !lunas} title={itemsDirty && !lunas ? 'Simpan invoice dulu' : undefined}>
               {lunas ? 'Ubah catatan' : 'Catat lunas'}
             </button>
           )}

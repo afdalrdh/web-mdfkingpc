@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { BookOpen, Contact, HelpCircle, Home, ImageIcon, ReceiptText, Star, Store, Tags, Wrench } from 'lucide-react';
+import { BookOpen01 as BookOpen, Phone as Contact, HelpCircle, Home02 as Home, Image01 as ImageIcon, Receipt as ReceiptText, Star01 as Star, ShoppingBag01 as Store, Tag01 as Tags, Tool01 as Wrench } from '@untitledui/icons';
 import type { CollectionKey } from '@/content/types';
 
 export type FieldType = 'text' | 'textarea' | 'markdown' | 'number' | 'image' | 'images' | 'strings' | 'select' | 'bool' | 'pairs' | 'objects' | 'table' | 'slug' | 'date' | 'multiselect' | 'whatsapp' | 'stars';
@@ -444,8 +444,8 @@ export const SECTIONS: SectionDef[] = [
     id: 'harga',
     key: 'prices',
     label: 'Daftar harga',
-    desc: 'Tabel harga per jenis servis.',
-    where: 'Halaman Harga dan halaman servis',
+    desc: 'Dipakai di website dan jadi pilihan harga saat membuat invoice.',
+    where: 'Halaman Harga, halaman servis, dan pilihan item di invoice',
     menu: 'Jualan & servis',
     icon: Tags,
     noun: 'tabel',
@@ -459,7 +459,7 @@ export const SECTIONS: SectionDef[] = [
         fields: [
           { key: 'title', label: 'Judul tabel', type: 'text', half: true },
           { key: 'tab', label: 'Nama singkat di tab', type: 'text', half: true },
-          { key: 'rows', label: 'Isi tabel', type: 'table', help: 'Bisa tempel langsung dari Excel atau Google Sheets: klik kotak pertama lalu Ctrl+V.' },
+          { key: 'rows', label: 'Isi tabel', type: 'table', help: 'Bisa tempel langsung dari Excel atau Google Sheets: klik kotak pertama lalu Ctrl+V. Harga cukup diketik angkanya, misalnya 65000 atau 65000-100000. Kalau berupa rentang, invoice memakai angka terendah dulu dan bisa diganti.' },
           { key: 'note', label: 'Catatan di bawah tabel', type: 'text' },
         ],
       },
@@ -523,8 +523,8 @@ export const SECTIONS: SectionDef[] = [
   {
     id: 'item-invoice',
     key: 'presets',
-    label: 'Item invoice cepat',
-    desc: 'Pilihan "Tambah cepat" saat membuat invoice.',
+    label: 'Item tambahan invoice',
+    desc: 'Pilihan di invoice yang tidak ada di daftar harga website, misalnya antar jemput.',
     where: 'Halaman invoice di admin',
     menu: 'Invoice',
     icon: ReceiptText,

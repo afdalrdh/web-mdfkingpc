@@ -27,6 +27,11 @@ export function useBisnis() {
     load();
   }, [load]);
 
+  // Angka di menu samping ikut diperbarui.
+  useEffect(() => {
+    if (d) window.dispatchEvent(new Event('mdf-data'));
+  }, [d]);
+
   /** Simpan perubahan. Jawabannya sudah berisi data terbaru. */
   const kirim = useCallback(async (aksi: string, isi: Record<string, unknown> = {}) => {
     const r = await api<{ at: number; data: SemuaData; hasil: Record<string, unknown> }>('/api/admin/bisnis', { method: 'POST', body: JSON.stringify({ aksi, ...isi }) });

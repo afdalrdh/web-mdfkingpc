@@ -1,55 +1,60 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loading01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
 import { api } from '@/components/admin/api';
 import { useMe } from '@/components/admin/Me';
-import { Field, Kosong, Rangka, Stat } from '@/components/admin/ui';
+import { Field, MuatUlang, Rangka, Stat } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
-import { jumlah, tanggalPendek } from '@/lib/bisnis';
+import { Badge } from '@/components/untitled/base';
+import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
+import { jumlah, tanggalPendek, type Transfer } from '@/lib/bisnis';
 import { rupiah } from '@/lib/format';
 
 /** Uang milik orang yang sedang masuk, dan ganti kata sandi. */
 export default function Pendapatan() {
-  const { d, err } = useBisnis();
+  const { d, err, loading, load } = useBisnis();
   const me = useMe();
   const milik = (d?.transfer || []).filter((t) => t.orang === me.nama);
   const belum = milik.filter((t) => !t.lunas);
   const nama = (sumber: string) => {
     const x = d?.transaksi.find((k) => k.id === sumber);
-    return x ? `${x.pelanggan}${x.tiket ? ` (${x.tiket})` : ''}` : d?.pengeluaran.find((k) => k.id === sumber)?.nama || '';
+    return x ? { a: x.pelanggan, b: x.tiket } : { a: d?.pengeluaran.find((k) => k.id === sumber)?.nama || '', b: '' };
   };
   const daftar = [...belum, ...milik.filter((t) => t.lunas).sort((a, b) => b.tanggal.localeCompare(a.tanggal))];
+  const status = (t: Transfer) => (t.lunas ? <Badge color="green" dot>Diterima {t.tanggal && tanggalPendek(t.tanggal)}</Badge> : <Badge color="amber" dot>Belum ditransfer</Badge>);
+  const kolom: Kolom<Transfer>[] = [
+    { id: 'dari', label: 'Dari', sort: (t) => nama(t.sumber).a, cell: (t) => <Sel a={nama(t.sumber).a || t.jenis} b={nama(t.sumber).b} /> },
+    { id: 'jenis', label: 'Jenis', sort: (t) => t.jenis, cell: (t) => t.jenis },
+    { id: 'status', label: 'Status', sort: (t) => (t.lunas ? t.tanggal : ''), cell: status },
+    { id: 'jumlah', label: 'Jumlah', kanan: true, sort: (t) => t.jumlah, cell: (t) => <span className="font-medium text-ink-950">{rupiah(t.jumlah)}</span> },
+  ];
   return (
-    <AdminFrame title="Akun saya">
+    <AdminFrame title="Akun saya" actions={<MuatUlang loading={loading} onClick={() => load(true)} />}>
       {err && <div className="mb-4"><Notice tone="error">{err}</Notice></div>}
       {!d ? (
         !err && <Rangka n={3} />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <Stat label="Belum ditransfer" value={rupiah(jumlah(belum, (t) => t.jumlah))} tone={belum.length ? 'danger' : undefined} note={`${belum.length} catatan`} />
             <Stat label="Sudah diterima" value={rupiah(jumlah(milik.filter((t) => t.lunas), (t) => t.jumlah))} />
             <Stat label="Bagian servis" value={rupiah(jumlah(milik.filter((t) => t.jenis === 'Bagian teknisi'), (t) => t.jumlah))} note="tanpa ganti sparepart dan antar jemput" />
           </div>
-          <section className="card">
-            {!daftar.length && <Kosong>Belum ada pendapatan atas nama {me.nama || 'Anda'}.</Kosong>}
-            <ul className="divide-y divide-ink-200">
-              {daftar.map((t) => (
-                <li key={t.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="min-w-0">
-                    <span className="block truncate text-body-s font-semibold">{nama(t.sumber) || t.jenis}</span>
-                    <span className="text-caption text-ink-500">{t.jenis}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-body-s font-semibold">{rupiah(t.jumlah)}</span>
-                    <span className={t.lunas ? 'text-caption text-green-600' : 'text-caption text-red-500'}>{t.lunas ? `Diterima ${tanggalPendek(t.tanggal)}` : 'Belum ditransfer'}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Tabel
+            label="Pendapatan"
+            rows={daftar}
+            kunci={(t) => t.id}
+            kosong={`Belum ada pendapatan atas nama ${me.nama || 'Anda'}.`}
+            kolom={kolom}
+            hp={(t) => (
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <Sel a={nama(t.sumber).a || t.jenis} b={t.jenis} />
+                <span className="shrink-0 space-y-1 text-right"><span className="tabular block text-body-s font-semibold">{rupiah(t.jumlah)}</span>{status(t)}</span>
+              </div>
+            )}
+          />
           {me.user && !me.user.startsWith('-') && <Sandi />}
         </div>
       )}
@@ -90,7 +95,7 @@ function Sandi() {
         {isian('ulang', 'Ulangi kata sandi baru', 'new-password')}
       </div>
       {note && <Notice tone={note.tone}>{note.text}</Notice>}
-      <button type="submit" disabled={busy} className="btn-dark">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Ganti kata sandi</button>
+      <button type="submit" disabled={busy} className="btn-outline">{busy && <Loading01 className="h-4 w-4 animate-spin" />} Ganti kata sandi</button>
     </form>
   );
 }

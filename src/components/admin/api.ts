@@ -32,6 +32,15 @@ export function remember(url: string, value: unknown) {
   } catch {}
 }
 
+/** Baca salinan yang sudah ada di browser, tanpa meminta ke server. */
+export function peek<T>(url: string): T | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(boxKey(url)) || 'null');
+  } catch {
+    return null;
+  }
+}
+
 export function forgetAll() {
   try {
     sessionStorage.clear();

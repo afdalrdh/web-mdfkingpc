@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import { useId, useRef, useState, type CSSProperties, type ClipboardEvent, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, Bold, ChevronDown, Heading2, ImagePlus, Images, Link2, List, Loader2, Plus, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bold01 as Bold, ChevronDown, Heading02 as Heading2, ImagePlus, Image01 as Images, Link01 as Link2, List, Loading01 as Loader2, Plus, Star01 as Star, Trash01 as Trash2, X } from '@untitledui/icons';
 import type { Field } from './schemas';
 import { uploadImage } from './api';
 import { cx, normalizePhone, slugify } from '@/lib/format';
+import { KOLOM_HARGA, rapikanHarga } from '@/lib/harga';
 import { renderMarkdown } from '@/lib/markdown';
 
 export interface FieldCtx {
@@ -46,7 +47,7 @@ function RowTools({ i, n, onMove, onDelete, compact }: { compact?: boolean; i: n
 
 function AddBtn({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-ink-300 px-3 py-3 text-body-s font-semibold text-ink-700 transition-colors hover:border-ink-950 hover:text-ink-950">
+    <button type="button" onClick={onClick} className="flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-ink-300 px-3 py-2 text-body-s font-semibold text-ink-700 transition-colors hover:border-ink-950 hover:text-ink-950">
       <Plus className="h-4 w-4" /> {children}
     </button>
   );
@@ -54,8 +55,8 @@ function AddBtn({ onClick, children }: { onClick: () => void; children: ReactNod
 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-green-600' : 'bg-ink-300')}>
-      <span className={cx('absolute left-1 top-1 h-5 w-5 rounded-full bg-ink-0 shadow transition-transform', on && 'translate-x-5')} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cx('relative h-5 w-9 shrink-0 rounded-full transition-colors', on ? 'bg-green-600' : 'bg-ink-300')}>
+      <span className={cx('absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-ink-0 shadow transition-transform', on && 'translate-x-4')} />
     </button>
   );
 }
@@ -543,7 +544,7 @@ function TableEditor({ cols, rows, onChange }: { cols: string[]; rows: string[][
           <div key={i} className={cx('flex items-center gap-1', stack && 'rounded-sm border border-ink-200 p-2 sm:border-0 sm:p-0')}>
             <div className={gridCls} style={grid}>
               {cols.map((c, j) => (
-                <input key={j} className="input" placeholder={c} aria-label={`${c}, baris ${i + 1}`} value={r[j] ?? ''} onPaste={(e) => paste(e, i, j)} onChange={(e) => set(i, j, e.target.value)} />
+                <input key={j} className="input" placeholder={c} aria-label={`${c}, baris ${i + 1}`} value={r[j] ?? ''} onPaste={(e) => paste(e, i, j)} onBlur={(e) => KOLOM_HARGA.test(c) && rapikanHarga(e.target.value) !== (r[j] ?? '') && set(i, j, rapikanHarga(e.target.value))} onChange={(e) => set(i, j, e.target.value)} />
               ))}
             </div>
             <RowTools compact i={i} n={rows.length} onMove={(d) => onChange(move(rows, i, d))} onDelete={() => onChange(rows.filter((_, k) => k !== i))} />

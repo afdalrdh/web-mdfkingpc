@@ -47,7 +47,7 @@ Satu orang boleh punya lebih dari satu role.
 ### Alur servis dan uang
 
 1. **Teknisi**: buka tiket, isi status dan nama teknisi, buat invoice, lalu isi **Biaya servis** (harga beli sparepart dan siapa yang membayarnya, siapa yang antar jemput).
-2. **Finance**: setelah pelanggan membayar, tekan **Catat lunas** di tiket itu. Bagi hasil dihitung otomatis.
+2. **Finance**: setelah pelanggan membayar, buka tiketnya, tab **Status & pembayaran**, lalu tekan **Catat lunas**. Bagi hasil dihitung otomatis.
 3. **Finance**: menu **Keuangan → Transfer** menunjukkan siapa harus ditransfer berapa. Tandai setelah dikirim.
 4. Belanja toko (alat, iklan, domain) dicatat di **Keuangan → Pengeluaran**. Kalau ditalangi seseorang, otomatis masuk daftar Transfer.
 
@@ -55,8 +55,9 @@ Laba = uang masuk − sparepart − antar jemput. Persentase diubah super admin 
 
 ## 2. Membuat dan mengirim invoice
 
-1. Buka menu **Tiket & Invoice**. Daftar tiket diambil dari `Master_Servis`. Tekan **Buat invoice**.
-2. Tekan item yang dibutuhkan. Item bertanda biru disarankan dari isian form pelanggan. Ada juga **Item lain** dan **Potongan harga** (nilainya minus).
+1. Buka menu **Tiket & invoice**, lalu klik baris tiketnya. Daftarnya diambil dari `Master_Servis`.
+2. Tekan item di **Saran dari form**, atau ketik di kotak **Tambah jasa atau barang**. Nama yang tidak ada di daftar bisa langsung dijadikan item baru. **Potongan harga** nilainya minus. Harganya otomatis dari **Konten website → Daftar harga**, jadi cukup diubah di satu tempat.
+   - Kalau pelanggan membawa dua perangkat, tekan **Tambah perangkat** dan ketik namanya, misalnya "Keyboard Rexus". Nama itu jadi baris abu-abu di invoice. Item bisa dipindah lewat titik tiga di kanannya.
 3. Pelanggan yang ikut promo punya tombol **Gratiskan bongkar pasang**.
 4. Pratinjau di samping (di HP: tab **Pratinjau**) sama dengan PDF yang akan dikirim.
 5. Tekan **Simpan & buat PDF**. Rincian ditulis ke `Tabel_Detail_Invoice`, total dan ringkasan ke `Master_Servis`, PDF ke folder Drive **Invoice MDFKINGPC**.
@@ -87,7 +88,7 @@ Buka `/admin/konten`. Menunya mengikuti bagian website:
 | Halaman servis | Isi halaman tiap servis, termasuk judul dan deskripsi di Google |
 | Daftar harga | Tabel harga. Bisa tempel langsung dari Excel atau Google Sheets |
 | Artikel | Tulisan panduan, dengan tombol Subjudul, Tebal, Poin, Link, dan Lihat hasil |
-| Item invoice cepat | Tombol "Tambah cepat" di halaman invoice |
+| Item tambahan invoice | Pilihan di invoice yang tidak ada di daftar harga website, misalnya antar jemput |
 
 Cara menyimpan: setelah ada yang diubah, bilah **Belum disimpan** muncul di bawah. Tekan **Simpan** (atau Ctrl+S). Beberapa bagian bisa diubah dulu lalu disimpan sekaligus. Website ikut berubah dalam beberapa detik.
 
@@ -113,3 +114,10 @@ Yang masih perlu dicek:
 - Konten dibaca dari Sheets dan di-cache 5 menit; disegarkan otomatis saat disimpan dari admin. Jika Sheets tidak bisa diakses, website tetap tampil memakai konten bawaan (`src/content/defaults.ts`).
 - SEO: metadata per halaman, sitemap `/sitemap.xml`, `robots.txt`, schema LocalBusiness, Service, FAQPage, Product, Article, Breadcrumb. Halaman admin `noindex`.
 - Halaman lama (`/blog`, `/tentang-kami`, `/pemesanan`, `/rakit-pc`, dll.) dialihkan ke halaman baru. Endpoint API lama dinonaktifkan (410). File komponen lama (`Navbar.tsx`, `AuthModal.tsx`, `mockData.ts`, `prisma/`, dll.) sudah tidak dipakai dan aman dihapus.
+
+## Tampilan admin
+
+- Tombol di kiri atas menciutkan menu samping menjadi ikon. Pilihannya diingat di browser itu.
+- Klik judul kolom tabel untuk mengurutkan. Tekan `/` untuk langsung mencari.
+- `Ctrl+S` menyimpan di halaman invoice dan konten.
+- Komponennya disesuaikan dari Untitled UI React (MIT). Warna dan ukurannya ada di `src/app/admin/admin.css`, dan tidak memengaruhi website publik.

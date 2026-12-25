@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Edit01, Loading01, Plus, ReverseLeft, Trash01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
 import { LunasForm } from '@/components/admin/LunasForm';
 import { MoneyInput } from '@/components/admin/Fields';
+import { useFeedback } from '@/components/admin/feedback';
 import { useMe } from '@/components/admin/Me';
-import { Field, Kosong, Modal, PilihOrang, Rangka, Stat, Unduh, daftarOrang } from '@/components/admin/ui';
+import { Cari, Field, Modal, MuatUlang, PilihOrang, Rangka, Stat, Unduh, daftarOrang } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
-import { Segmented } from '@/components/site/Segmented';
+import { Badge, Inisial, MenuAksi, Tabs } from '@/components/untitled/base';
+import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
 import { DANA, PERUSAHAAN, bagiHasil, hariIni, jumlah, namaBulan, saldo, tanggalPendek, type Persen, type SemuaData, type Transaksi, type Transfer } from '@/lib/bisnis';
 import { cx, rupiah } from '@/lib/format';
 
@@ -28,16 +30,16 @@ export default function Keuangan() {
     const t = new URLSearchParams(window.location.search).get('t');
     if (t && TAB.some((x) => x.id === t)) setTab(t);
   }, []);
+  const pindah = (t: string) => {
+    setTab(t);
+    window.history.replaceState(null, '', `/admin/keuangan?t=${t}`);
+  };
   const belum = d ? jumlah(d.transfer.filter((t) => !t.lunas), (t) => t.jumlah) : 0;
   const s = d && saldo(d);
   return (
     <AdminFrame
       title="Keuangan"
-      actions={
-        <button type="button" onClick={() => load(true)} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200" aria-label="Muat ulang">
-          <RotateCcw className={cx('h-4 w-4', loading && 'animate-spin')} />
-        </button>
-      }
+      actions={<MuatUlang loading={loading} onClick={() => load(true)} />}
     >
       {err && <div className="mb-4"><Notice tone="error">{err}</Notice></div>}
       {!d || !s ? (
@@ -46,14 +48,14 @@ export default function Keuangan() {
         <Notice tone="warn">Menu keuangan aktif setelah Bisnis.gs dipasang di Apps Script. Langkahnya ada di PANDUAN-ADMIN.md bagian 1.</Notice>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Kas" value={rupiah(s.kas)} note={s.talangan ? `belum dikurangi talangan ${rupiah(s.talangan)}` : 'setelah pengeluaran'} tone={s.kas < s.talangan ? 'danger' : undefined} />
             <Stat label="Dana liburan" value={rupiah(s.liburan)} />
             <Stat label="Dana darurat" value={rupiah(s.darurat)} />
             <Stat label="Harus ditransfer" value={rupiah(belum)} tone={belum ? 'danger' : undefined} note="ke teknisi dan yang menalangi" />
           </div>
-          <div className="my-5">
-            <Segmented items={TAB} value={tab} onChange={setTab} label="Bagian keuangan" />
+          <div className="mb-4 mt-5">
+            <Tabs items={TAB.map((t) => ({ ...t, n: t.id === 'transfer' ? d.transfer.filter((x) => !x.lunas).length : undefined }))} value={tab} onChange={pindah} label="Bagian keuangan" />
           </div>
           {tab === 'masuk' && <Masuk d={d} kirim={kirim} />}
           {tab === 'transfer' && <DaftarTransfer d={d} kirim={kirim} />}
@@ -71,7 +73,7 @@ function useBulan(tanggal: string[]) {
   return {
     b,
     pilih: (
-      <select className="input !w-auto !py-2" value={b} onChange={(e) => setB(e.target.value)} aria-label="Pilih bulan">
+      <select className="input !w-auto" value={b} onChange={(e) => setB(e.target.value)} aria-label="Pilih bulan">
         <option value="">Semua waktu</option>
         {semua.map((x) => (
           <option key={x} value={x}>{namaBulan(x)}</option>
@@ -81,77 +83,82 @@ function useBulan(tanggal: string[]) {
   };
 }
 
+/** Jalankan perubahan, lalu tampilkan hasilnya di pesan bawah layar. */
 function useAksi(kirim: Kirim) {
   const [busy, setBusy] = useState('');
-  const [err, setErr] = useState('');
-  const jalan = async (kunci: string, aksi: string, isi: Record<string, unknown>) => {
+  const { pesan } = useFeedback();
+  const jalan = async (kunci: string, aksi: string, isi: Record<string, unknown>, sukses: string, urungkan?: () => void) => {
     setBusy(kunci);
-    setErr('');
     try {
       await kirim(aksi, isi);
+      pesan({ teks: sukses, urungkan });
       return true;
     } catch (e) {
-      setErr((e as Error).message);
+      pesan({ teks: `Belum tersimpan. ${(e as Error).message}`, salah: true });
       return false;
     } finally {
       setBusy('');
     }
   };
-  return { busy, jalan, pesan: err && <div className="mb-4"><Notice tone="error">{err}</Notice></div> };
+  return { busy, jalan };
 }
 
+const hapusIkon = (sibuk: boolean) => (sibuk ? Loading01 : Trash01);
+
 function Masuk({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
-  const semua = useMemo(() => d.transaksi.filter((x) => x.status === 'Lunas').sort((a, b) => b.tanggal.localeCompare(a.tanggal)), [d]);
+  const semua = useMemo(() => d.transaksi.filter((x) => x.status === 'Lunas'), [d]);
   const { b, pilih } = useBulan(semua.map((x) => x.tanggal));
-  const list = semua.filter((x) => x.tanggal.startsWith(b));
+  const [q, setQ] = useState('');
+  const s = q.trim().toLowerCase();
+  const list = semua.filter((x) => x.tanggal.startsWith(b) && (!s || [x.pelanggan, x.tiket, x.teknisi, x.catatan].some((v) => String(v).toLowerCase().includes(s))));
   const [form, setForm] = useState<{ trx?: Transaksi } | null>(null);
-  const { busy, jalan, pesan } = useAksi(kirim);
-  const hapus = (x: Transaksi) => window.confirm(`Hapus catatan ${x.tiket || x.pelanggan} ${rupiah(x.pemasukan)}?`) && jalan(x.id, 'batalLunas', { idTransaksi: x.id });
+  const { busy, jalan } = useAksi(kirim);
+  const { tanya } = useFeedback();
+  const hapus = async (x: Transaksi) =>
+    (await tanya({ judul: 'Hapus catatan pembayaran?', isi: `${x.tiket || x.pelanggan}, ${rupiah(x.pemasukan)}. Bagi hasil dan transfernya ikut dibatalkan.`, tombol: 'Hapus', bahaya: true })) && jalan(x.id, 'batalLunas', { idTransaksi: x.id }, 'Catatan pembayaran dihapus.');
+  const tiket = (x: Transaksi) => x.tiket.split(/,\s*/).filter(Boolean).map((t) => <Link key={t} href={`/admin/invoice/${t}`} className="mr-1.5 whitespace-nowrap text-blue-700 hover:underline">{t}</Link>);
+  const aksi = (x: Transaksi) => <MenuAksi label={`Aksi ${x.pelanggan}`} items={[{ label: 'Ubah', icon: Edit01, onAction: () => setForm({ trx: x }) }, { label: 'Hapus', icon: hapusIkon(busy === x.id), danger: true, onAction: () => hapus(x) }]} />;
+  const kolom: Kolom<Transaksi>[] = [
+    { id: 'tanggal', label: 'Tanggal', sort: (x) => x.tanggal, total: 'Jumlah', cell: (x) => <span className="whitespace-nowrap">{tanggalPendek(x.tanggal)}</span> },
+    { id: 'pelanggan', label: 'Pelanggan', sort: (x) => x.pelanggan, total: '', cell: (x) => <span className="block max-w-[14rem]" title={x.catatan}><Sel a={x.pelanggan} b={x.catatan} /></span> },
+    { id: 'tiket', label: 'Tiket', sort: (x) => x.tiket, total: '', cell: (x) => (x.tiket ? tiket(x) : <span className="text-ink-300">-</span>) },
+    { id: 'teknisi', label: 'Teknisi', mulai: 'lg', sort: (x) => x.teknisi, total: '', cell: (x) => x.teknisi || <span className="text-ink-300">-</span> },
+    { id: 'metode', label: 'Cara bayar', mulai: '2xl', sort: (x) => x.metode, total: '', cell: (x) => x.metode },
+    { id: 'modal', label: 'Sparepart', mulai: 'xl', kanan: true, sort: (x) => x.modal, total: rupiah(jumlah(list, (x) => x.modal)), cell: (x) => (x.modal ? rupiah(x.modal) : '-') },
+    { id: 'ongkir', label: 'Antar jemput', mulai: 'xl', kanan: true, sort: (x) => x.ongkir, total: rupiah(jumlah(list, (x) => x.ongkir)), cell: (x) => (x.ongkir ? rupiah(x.ongkir) : '-') },
+    { id: 'masuk', label: 'Uang masuk', kanan: true, sort: (x) => x.pemasukan, total: rupiah(jumlah(list, (x) => x.pemasukan)), cell: (x) => <span className="font-medium text-ink-950">{rupiah(x.pemasukan)}</span> },
+    { id: 'laba', label: 'Laba bersih', kanan: true, sort: (x) => x.laba, total: rupiah(jumlah(list, (x) => x.laba)), cell: (x) => <span className={x.laba < 0 ? 'text-red-600' : ''}>{rupiah(x.laba)}</span> },
+    { id: 'aksi', label: '', lebar: 'w-12', kanan: true, total: '', cell: aksi },
+  ];
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        {pilih}
-        <Unduh nama={`pemasukan-mdfkingpc${b && `-${b}`}`} baris={() => [['Tanggal', 'Tiket', 'Pelanggan', 'Teknisi', 'Pemasukan', 'Sparepart', 'Antar jemput', 'Laba', 'Bagian teknisi', 'Kas', 'Liburan', 'Darurat', 'Cara bayar', 'Catatan'], ...list.map((x) => [x.tanggal, x.tiket, x.pelanggan, x.teknisi, x.pemasukan, x.modal, x.ongkir, x.laba, x.bagian.teknisi, x.bagian.kas, x.bagian.liburan, x.bagian.darurat, x.metode, x.catatan])]} />
-        <button type="button" onClick={() => setForm({})} className="btn-dark ml-auto">
-          <Plus className="h-4 w-4" /> Pemasukan tanpa tiket
-        </button>
-      </div>
-      <p className="mb-4 text-caption text-ink-500">Pembayaran servis dicatat dari halaman tiketnya, lewat tombol Catat lunas.</p>
-      {pesan}
-      <div className="card overflow-hidden">
-        <div className="grid grid-cols-3 gap-3 border-b border-ink-200 bg-ink-50 px-5 py-3 text-caption">
-          <p>Pemasukan<b className="block text-body-s">{rupiah(jumlah(list, (x) => x.pemasukan))}</b></p>
-          <p>Biaya<b className="block text-body-s">{rupiah(jumlah(list, (x) => x.modal + x.ongkir))}</b></p>
-          <p>Laba bersih<b className="block text-body-s">{rupiah(jumlah(list, (x) => x.laba))}</b></p>
-        </div>
-        {!list.length && <Kosong>Belum ada pembayaran yang dicatat.</Kosong>}
-        <ul className="divide-y divide-ink-200">
-          {list.map((x) => (
-            <li key={x.id} className="flex items-center gap-3 px-5 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-body-s font-semibold">
-                  {x.pelanggan}
-                  {x.tiket && x.tiket.split(/,\s*/).map((t) => <Link key={t} href={`/admin/invoice/${t}`} className="ml-2 text-caption font-normal text-blue-700 underline">{t}</Link>)}
-                </p>
-                <p className="text-caption text-ink-500">
-                  {tanggalPendek(x.tanggal)} · {x.teknisi || 'Tanpa teknisi'}
-                  {x.modal > 0 && ` · sparepart ${rupiah(x.modal)}`}
-                  {x.ongkir > 0 && ` · antar jemput ${rupiah(x.ongkir)}`}
-                </p>
-                {x.catatan && <p className="truncate text-caption text-ink-500">{x.catatan}</p>}
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-body-s font-semibold">{rupiah(x.pemasukan)}</p>
-                <p className="text-caption text-ink-500">laba {rupiah(x.laba)}</p>
-              </div>
-              <div className="flex shrink-0">
-                <button type="button" onClick={() => setForm({ trx: x })} className="flex h-9 w-8 items-center justify-center text-ink-500 hover:text-ink-950" aria-label={`Ubah ${x.pelanggan}`}><Pencil className="h-4 w-4" /></button>
-                <button type="button" onClick={() => hapus(x)} disabled={Boolean(busy)} className="flex h-9 w-8 items-center justify-center text-ink-500 hover:text-red-500" aria-label={`Hapus ${x.pelanggan}`}>{busy === x.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}</button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Tabel
+        label="Pemasukan"
+        rows={list}
+        kolom={kolom}
+        kunci={(x) => x.id}
+        urut={{ id: 'tanggal', turun: true }}
+        onBuka={(x) => setForm({ trx: x })}
+        kosong={s || b ? 'Tidak ada pembayaran yang cocok.' : 'Belum ada pembayaran. Catat dari halaman tiket, lewat tombol Catat lunas.'}
+        atas={
+          <>
+            <Cari value={q} onChange={setQ} placeholder="Cari pelanggan, tiket, atau teknisi" />
+            {pilih}
+            <Unduh nama={`pemasukan-mdfkingpc${b && `-${b}`}`} baris={() => [['Tanggal', 'Tiket', 'Pelanggan', 'Teknisi', 'Pemasukan', 'Sparepart', 'Antar jemput', 'Laba', 'Bagian teknisi', 'Kas', 'Liburan', 'Darurat', 'Cara bayar', 'Catatan'], ...list.map((x) => [x.tanggal, x.tiket, x.pelanggan, x.teknisi, x.pemasukan, x.modal, x.ongkir, x.laba, x.bagian.teknisi, x.bagian.kas, x.bagian.liburan, x.bagian.darurat, x.metode, x.catatan])]} />
+            <button type="button" onClick={() => setForm({})} className="btn-primary"><Plus className="h-4 w-4" /> Pemasukan tanpa tiket</button>
+          </>
+        }
+        hp={(x) => (
+          <div className="flex items-center gap-2 py-3 pl-4 pr-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-body-s font-semibold">{x.pelanggan}</p>
+              <p className="truncate text-caption text-ink-500">{tanggalPendek(x.tanggal)}{x.teknisi && ` · ${x.teknisi}`} {tiket(x)}</p>
+            </div>
+            <div className="tabular shrink-0 text-right"><p className="text-body-s font-semibold">{rupiah(x.pemasukan)}</p><p className="text-caption text-ink-500">laba {rupiah(x.laba)}</p></div>
+            {aksi(x)}
+          </div>
+        )}
+      />
       {form && <LunasForm d={d} trx={form.trx} tiket={form.trx?.tiket && !form.trx.tiket.includes(',') ? d.tiket.find((t) => t.id === form.trx!.tiket) : null} kirim={kirim} onClose={() => setForm(null)} />}
     </>
   );
@@ -159,61 +166,89 @@ function Masuk({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
 
 function DaftarTransfer({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
   const [riwayat, setRiwayat] = useState(false);
-  const { busy, jalan, pesan } = useAksi(kirim);
+  const [orang, setOrang] = useState('');
+  const { busy, jalan } = useAksi(kirim);
+  const { tanya } = useFeedback();
   const asal = (t: Transfer) => {
     const x = d.transaksi.find((k) => k.id === t.sumber);
     const p = d.pengeluaran.find((k) => k.id === t.sumber);
-    return x ? `${x.pelanggan}${x.tiket ? ` (${x.tiket})` : ''}` : p ? p.nama : '-';
+    return { nama: x ? x.pelanggan : p ? p.nama : '-', tiket: x?.tiket || '' };
   };
-  const list = d.transfer.filter((t) => t.lunas === riwayat);
-  const orang = Array.from(new Set(list.map((t) => t.orang))).sort((a, b) => a.localeCompare(b));
+  const bagian = d.transfer.filter((t) => t.lunas === riwayat);
+  const list = bagian.filter((t) => !orang || t.orang === orang);
+  const semua = Array.from(new Set(bagian.map((t) => t.orang))).sort((a, b) => a.localeCompare(b));
+  const tandai = (ids: string[], sudah: boolean, teks: string, kunci: string) => jalan(kunci, 'transfer', { ids, sudah }, teks, () => jalan(kunci, 'transfer', { ids, sudah: !sudah }, 'Dikembalikan seperti semula.'));
+  const semuanya = async (o: string) => {
+    const milik = d.transfer.filter((t) => t.orang === o && !t.lunas);
+    const total = rupiah(jumlah(milik, (t) => t.jumlah));
+    if (await tanya({ judul: `Sudah transfer ${total} ke ${o}?`, isi: `${milik.length} catatan akan ditandai sudah ditransfer.`, tombol: 'Ya, sudah' })) tandai(milik.map((t) => t.id), true, `${total} ke ${o} ditandai sudah ditransfer.`, o);
+  };
+  const tombol = (t: Transfer) => (
+    <button type="button" disabled={Boolean(busy)} onClick={() => tandai([t.id], !riwayat, riwayat ? 'Tanda transfer dibatalkan.' : `${rupiah(t.jumlah)} ke ${t.orang} ditandai sudah ditransfer.`, t.id)} className="btn-outline !min-h-0 !py-1.5" aria-label={riwayat ? 'Batalkan tanda transfer' : 'Tandai sudah ditransfer'}>
+      {busy === t.id ? <Loading01 className="h-4 w-4 animate-spin" /> : riwayat ? <ReverseLeft className="h-4 w-4 text-ink-400" /> : <Check className="h-4 w-4 text-ink-400" />} {riwayat ? 'Batalkan' : 'Sudah'}
+    </button>
+  );
+  const kolom: Kolom<Transfer>[] = [
+    { id: 'orang', label: 'Untuk siapa', sort: (t) => t.orang, total: 'Jumlah', cell: (t) => <span className="flex items-center gap-2 font-medium text-ink-950"><Inisial nama={t.orang} kecil /> {t.orang}</span> },
+    { id: 'jenis', label: 'Jenis', sort: (t) => t.jenis, total: '', cell: (t) => <Badge color={/teknisi/i.test(t.jenis) ? 'blue' : 'gray'}>{t.jenis}</Badge> },
+    { id: 'asal', label: 'Dari', sort: (t) => asal(t).nama, total: '', cell: (t) => { const x = asal(t); return <span className="block max-w-xs"><Sel a={x.nama} b={x.tiket} /></span>; } },
+    ...(riwayat ? [{ id: 'tanggal', label: 'Ditransfer', sort: (t: Transfer) => t.tanggal, total: '' as const, cell: (t: Transfer) => <span className="whitespace-nowrap">{t.tanggal ? tanggalPendek(t.tanggal) : '-'}</span> }] : []),
+    { id: 'jumlah', label: 'Jumlah', kanan: true, sort: (t) => t.jumlah, total: rupiah(jumlah(list, (t) => t.jumlah)), cell: (t) => <span className="font-medium text-ink-950">{rupiah(t.jumlah)}</span> },
+    { id: 'aksi', label: '', kanan: true, lebar: 'w-32', total: '', cell: tombol },
+  ];
   return (
-    <>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {[false, true].map((v) => (
-          <button key={String(v)} type="button" onClick={() => setRiwayat(v)} aria-pressed={riwayat === v} className={cx('rounded-full border px-3.5 py-1.5 text-caption font-semibold', riwayat === v ? 'border-ink-950 bg-ink-950 text-ink-0' : 'border-ink-200 bg-ink-0')}>
-            {v ? 'Sudah ditransfer' : 'Belum ditransfer'}
-          </button>
-        ))}
-      </div>
-      {pesan}
-      {!list.length && <div className="card"><Kosong>{riwayat ? 'Belum ada transfer.' : 'Tidak ada yang harus ditransfer.'}</Kosong></div>}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {orang.map((o) => {
-          const milik = list.filter((t) => t.orang === o);
-          const total = jumlah(milik, (t) => t.jumlah);
-          return (
-            <section key={o} className="card min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 p-5">
-                <div>
-                  <h3 className="font-title text-h4">{o}</h3>
-                  <p className="text-body-s font-semibold">{rupiah(total)}</p>
+    <div className="space-y-4">
+      {!riwayat && semua.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {semua.map((o) => {
+            const milik = bagian.filter((t) => t.orang === o);
+            return (
+              <li key={o} className="card flex items-center gap-3 p-3">
+                <Inisial nama={o} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-caption text-ink-500">{o} · {milik.length} catatan</p>
+                  <p className="tabular text-body-s font-semibold">{rupiah(jumlah(milik, (t) => t.jumlah))}</p>
                 </div>
-                {!riwayat && (
-                  <button type="button" disabled={Boolean(busy)} onClick={() => window.confirm(`Tandai ${rupiah(total)} ke ${o} sudah ditransfer?`) && jalan(o, 'transfer', { ids: milik.map((t) => t.id), sudah: true })} className="btn-dark px-4">
-                    {busy === o ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Sudah ditransfer semua
-                  </button>
-                )}
+                <button type="button" disabled={Boolean(busy)} onClick={() => semuanya(o)} className="btn-outline" aria-label={`Sudah ditransfer semua ke ${o}`}>{busy === o ? <Loading01 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 text-ink-400" />} Semua</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <Tabel
+        key={String(riwayat)}
+        label="Transfer"
+        rows={list}
+        kolom={kolom}
+        kunci={(t) => t.id}
+        urut={riwayat ? { id: 'tanggal', turun: true } : { id: 'orang', turun: false }}
+        kosong={riwayat ? 'Belum ada transfer.' : 'Tidak ada yang harus ditransfer.'}
+        atas={
+          <>
+            <select className="input !w-auto" value={riwayat ? '1' : ''} onChange={(e) => { setRiwayat(Boolean(e.target.value)); setOrang(''); }} aria-label="Status transfer">
+              <option value="">Belum ditransfer</option>
+              <option value="1">Sudah ditransfer</option>
+            </select>
+            <select className="input !w-auto" value={orang} onChange={(e) => setOrang(e.target.value)} aria-label="Pilih orang">
+              <option value="">Semua orang</option>
+              {semua.map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </>
+        }
+        hp={(t) => {
+          const x = asal(t);
+          return (
+            <div className="flex items-center gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-body-s font-semibold">{t.orang} · {rupiah(t.jumlah)}</p>
+                <p className="truncate text-caption text-ink-500">{t.jenis} · {x.nama} {x.tiket}</p>
               </div>
-              <ul className="max-h-96 divide-y divide-ink-200 overflow-y-auto">
-                {milik.map((t) => (
-                  <li key={t.id} className="flex items-center gap-3 px-5 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-body-s">{asal(t)}</p>
-                      <p className="text-caption text-ink-500">{t.jenis}{t.tanggal && ` · ${tanggalPendek(t.tanggal)}`}</p>
-                    </div>
-                    <p className="text-body-s font-semibold">{rupiah(t.jumlah)}</p>
-                    <button type="button" disabled={Boolean(busy)} onClick={() => jalan(t.id, 'transfer', { ids: [t.id], sudah: !riwayat })} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 hover:border-ink-950" aria-label={riwayat ? 'Batalkan tanda transfer' : 'Tandai sudah ditransfer'} title={riwayat ? 'Batalkan tanda transfer' : 'Tandai sudah ditransfer'}>
-                      {busy === t.id ? <Loader2 className="h-4 w-4 animate-spin" /> : riwayat ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              {tombol(t)}
+            </div>
           );
-        })}
-      </div>
-    </>
+        }}
+      />
+    </div>
   );
 }
 
@@ -225,37 +260,59 @@ function Keluar({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
   const list = semua.filter((x) => x.tanggal.startsWith(b));
   const kosong = () => ({ tanggal: hariIni(), nama: '', jumlah: 1, total: 0, kategori: KATEGORI[0], dana: DANA[0], dibayar: PERUSAHAAN, catatan: '' });
   const [f, setF] = useState<ReturnType<typeof kosong> | null>(null);
-  const { busy, jalan, pesan } = useAksi(kirim);
+  const { busy, jalan } = useAksi(kirim);
+  const { tanya } = useFeedback();
   const set = (p: Partial<ReturnType<typeof kosong>>) => setF((v) => v && { ...v, ...p });
   const diganti = (id: string) => d.transfer.find((t) => t.sumber === id);
+  const [q, setQ] = useState('');
+  const s = q.trim().toLowerCase();
+  const tampil = list.filter((x) => !s || [x.nama, x.kategori, x.oleh].some((v) => String(v).toLowerCase().includes(s)));
+  type Baris = (typeof list)[number];
+  const hapus = async (x: Baris) => (await tanya({ judul: `Hapus ${x.nama}?`, isi: `Pengeluaran ${rupiah(x.total)} dikembalikan ke ${x.dana}.`, tombol: 'Hapus', bahaya: true })) && jalan(x.id, 'hapusPengeluaran', { id: x.id }, 'Pengeluaran dihapus.');
+  const aksi = (x: Baris) => <MenuAksi label={`Aksi ${x.nama}`} items={[{ label: 'Hapus', icon: hapusIkon(busy === x.id), danger: true, onAction: () => hapus(x) }]} />;
+  const bayar = (x: Baris) => {
+    const t = diganti(x.id);
+    return t ? <Badge color={t.lunas ? 'green' : 'amber'} dot>{x.oleh}, {t.lunas ? 'sudah diganti' : 'belum diganti'}</Badge> : 'Perusahaan';
+  };
+  const kolom: Kolom<Baris>[] = [
+    { id: 'tanggal', label: 'Tanggal', sort: (x) => x.tanggal, total: 'Jumlah', cell: (x) => <span className="whitespace-nowrap">{tanggalPendek(x.tanggal)}</span> },
+    { id: 'nama', label: 'Keperluan', sort: (x) => x.nama, total: '', cell: (x) => <span className="block max-w-xs"><Sel a={x.nama} b={x.catatan} /></span> },
+    { id: 'kategori', label: 'Kategori', sort: (x) => x.kategori, total: '', cell: (x) => <Badge>{x.kategori}</Badge> },
+    { id: 'jumlah', label: 'Banyak', mulai: 'xl', kanan: true, sort: (x) => x.jumlah, total: '', cell: (x) => x.jumlah },
+    { id: 'dana', label: 'Diambil dari', mulai: 'lg', sort: (x) => x.dana, total: '', cell: (x) => x.dana },
+    { id: 'oleh', label: 'Dibayar oleh', mulai: 'lg', sort: (x) => x.oleh, total: '', cell: bayar },
+    { id: 'total', label: 'Total', kanan: true, sort: (x) => x.total, total: rupiah(jumlah(tampil, (x) => x.total)), cell: (x) => <span className="font-medium text-ink-950">{rupiah(x.total)}</span> },
+    { id: 'aksi', label: '', lebar: 'w-12', kanan: true, total: '', cell: aksi },
+  ];
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        {pilih}
-        <Unduh nama={`pengeluaran-mdfkingpc${b && `-${b}`}`} baris={() => [['Tanggal', 'Nama', 'Jumlah', 'Total', 'Kategori', 'Dana', 'Dibayar oleh', 'Catatan'], ...list.map((x) => [x.tanggal, x.nama, x.jumlah, x.total, x.kategori, x.dana, x.oleh, x.catatan])]} />
-        <button type="button" onClick={() => setF(kosong())} className="btn-dark ml-auto"><Plus className="h-4 w-4" /> Tambah pengeluaran</button>
-      </div>
-      {pesan}
-      <div className="card overflow-hidden">
-        <p className="border-b border-ink-200 bg-ink-50 px-5 py-3 text-caption">Total<b className="block text-body-s">{rupiah(jumlah(list, (x) => x.total))}</b></p>
-        {!list.length && <Kosong>Belum ada pengeluaran.</Kosong>}
-        <ul className="divide-y divide-ink-200">
-          {list.map((x) => {
-            const t = diganti(x.id);
-            return (
-              <li key={x.id} className="flex items-center gap-3 px-5 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-body-s font-semibold">{x.nama}{x.jumlah > 1 && <span className="font-normal text-ink-500"> × {x.jumlah}</span>}</p>
-                  <p className="text-caption text-ink-500">{tanggalPendek(x.tanggal)} · {x.kategori} · dari {x.dana}</p>
-                  {t && <p className={cx('text-caption', t.lunas ? 'text-green-600' : 'text-red-500')}>Ditalangi {x.oleh}, {t.lunas ? 'sudah diganti' : 'belum diganti'}</p>}
-                </div>
-                <p className="text-body-s font-semibold">{rupiah(x.total)}</p>
-                <button type="button" disabled={Boolean(busy)} onClick={() => window.confirm(`Hapus pengeluaran ${x.nama}?`) && jalan(x.id, 'hapusPengeluaran', { id: x.id })} className="flex h-9 w-8 items-center justify-center text-ink-500 hover:text-red-500" aria-label={`Hapus ${x.nama}`}>{busy === x.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}</button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <Tabel
+        label="Pengeluaran"
+        rows={tampil}
+        kolom={kolom}
+        kunci={(x) => x.id}
+        urut={{ id: 'tanggal', turun: true }}
+        kosong={s || b ? 'Tidak ada pengeluaran yang cocok.' : 'Belum ada pengeluaran.'}
+        atas={
+          <>
+            <Cari value={q} onChange={setQ} placeholder="Cari keperluan atau kategori" />
+            {pilih}
+            <Unduh nama={`pengeluaran-mdfkingpc${b && `-${b}`}`} baris={() => [['Tanggal', 'Nama', 'Jumlah', 'Total', 'Kategori', 'Dana', 'Dibayar oleh', 'Catatan'], ...tampil.map((x) => [x.tanggal, x.nama, x.jumlah, x.total, x.kategori, x.dana, x.oleh, x.catatan])]} />
+            <button type="button" onClick={() => setF(kosong())} className="btn-primary"><Plus className="h-4 w-4" /> Tambah pengeluaran</button>
+          </>
+        }
+        hp={(x) => (
+          <div className="flex items-center gap-2 py-3 pl-4 pr-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-body-s font-semibold">{x.nama}{x.jumlah > 1 && ` × ${x.jumlah}`}</p>
+              <p className="truncate text-caption text-ink-500">{tanggalPendek(x.tanggal)} · {x.kategori}</p>
+              {diganti(x.id) && <span className="mt-1 block">{bayar(x)}</span>}
+            </div>
+            <p className="tabular text-body-s font-semibold">{rupiah(x.total)}</p>
+            {aksi(x)}
+          </div>
+        )}
+      />
       <Modal
         title="Tambah pengeluaran"
         open={Boolean(f)}
@@ -298,8 +355,7 @@ function Bagi({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
   const me = useMe();
   const ubah = me.bisa('akun');
   const [p, setP] = useState<Persen>(d.persen);
-  const { busy, jalan, pesan } = useAksi(kirim);
-  const [ok, setOk] = useState(false);
+  const { busy, jalan } = useAksi(kirim);
   const total = BAGIAN.reduce((s, [k]) => s + p[k], 0);
   const sama = JSON.stringify(BAGIAN.map(([k]) => p[k])) === JSON.stringify(BAGIAN.map(([k]) => d.persen[k]));
   const contoh = bagiHasil(100_000, 0, 0, p, true);
@@ -307,7 +363,6 @@ function Bagi({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
     <div className="card max-w-2xl p-5">
       <h2 className="font-title text-h4">Persentase bagi hasil</h2>
       <p className="mt-1 text-body-s text-ink-500">Dihitung dari laba bersih, yaitu uang masuk dikurangi sparepart dan antar jemput. Perubahan hanya berlaku untuk pembayaran yang dicatat sesudahnya.</p>
-      {pesan && <div className="mt-4">{pesan}</div>}
       <ul className="mt-4 divide-y divide-ink-200">
         {BAGIAN.map(([k, label, ket]) => (
           <li key={k} className="flex items-center justify-between gap-4 py-3">
@@ -316,7 +371,7 @@ function Bagi({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
               <span className="block text-caption text-ink-500">{ket}. Contoh dari laba Rp100.000: {rupiah(contoh[k])}</span>
             </span>
             <span className="relative w-24 shrink-0">
-              <input type="number" min={0} max={100} step="any" className="input pr-8 text-right" value={p[k]} disabled={!ubah} aria-label={`Persentase ${label}`} onFocus={(e) => e.target.select()} onChange={(e) => { setOk(false); setP({ ...p, [k]: Math.max(0, Number(e.target.value) || 0) }); }} />
+              <input type="number" min={0} max={100} step="any" className="input pr-8 text-right" value={p[k]} disabled={!ubah} aria-label={`Persentase ${label}`} onFocus={(e) => e.target.select()} onChange={(e) => { setP({ ...p, [k]: Math.max(0, Number(e.target.value) || 0) }); }} />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-body-s text-ink-500">%</span>
             </span>
           </li>
@@ -324,13 +379,12 @@ function Bagi({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
       </ul>
       <p className={cx('mt-2 text-right text-body-s font-semibold', Math.abs(total - 100) > 0.001 && 'text-red-500')}>Total {Number(total.toFixed(2))}%{Math.abs(total - 100) > 0.001 && ', harus 100%'}</p>
       {ubah ? (
-        <button type="button" disabled={sama || Math.abs(total - 100) > 0.001 || Boolean(busy)} onClick={async () => setOk(await jalan('persen', 'simpanPersen', { persen: p }))} className="btn-primary mt-4">
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />} Simpan persentase
+        <button type="button" disabled={sama || Math.abs(total - 100) > 0.001 || Boolean(busy)} onClick={() => jalan('persen', 'simpanPersen', { persen: p }, 'Persentase baru tersimpan. Catatan lama tidak berubah.')} className="btn-primary mt-4">
+          {busy && <Loading01 className="h-4 w-4 animate-spin" />} Simpan persentase
         </button>
       ) : (
         <p className="mt-4 text-caption text-ink-500">Hanya super admin yang bisa mengubahnya.</p>
       )}
-      {ok && <div className="mt-4"><Notice tone="success">Persentase baru tersimpan. Catatan lama tidak berubah.</Notice></div>}
     </div>
   );
 }

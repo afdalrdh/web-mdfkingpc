@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, Database, FileText, Loader2, RefreshCw, UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronRight, Database01, LinkExternal01, Loading01, UserPlus01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
 import { useMe } from '@/components/admin/Me';
 import { SECTIONS } from '@/components/admin/schemas';
-import { statusTone } from '@/components/admin/types';
-import { Kosong, Rangka, Stat } from '@/components/admin/ui';
+import { Kosong, MuatUlang, Rangka, Stat } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
 import { hariIni, jumlah, namaBulan, nomor, punyaInvoice, saldo, selisihHari, sla, tanggalPendek, type SemuaData, type Tiket } from '@/lib/bisnis';
-import { cx, rupiah } from '@/lib/format';
+import { Badge, Inisial, StatusServis, type Warna } from '@/components/untitled/base';
+import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
+import { rupiah } from '@/lib/format';
 
 export default function Dashboard() {
   const { d, loading, err, load, kirim } = useBisnis();
@@ -19,11 +21,7 @@ export default function Dashboard() {
   return (
     <AdminFrame
       title="Dashboard"
-      actions={
-        <button type="button" onClick={() => load(true)} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200" aria-label="Muat ulang">
-          <RefreshCw className={cx('h-4 w-4', loading && 'animate-spin')} />
-        </button>
-      }
+      actions={<MuatUlang loading={loading} onClick={() => load(true)} />}
     >
       {err && <div className="mb-4"><Notice tone="error">{err}</Notice></div>}
       {!d ? (
@@ -33,7 +31,7 @@ export default function Dashboard() {
           <Persiapan d={d} kirim={kirim} />
           {uang && d.siap !== false && <Uang d={d} />}
           {me.bisa('tiket') && (
-            <div className={cx('grid gap-5', 'lg:grid-cols-2')}>
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
               <Tindakan d={d} uang={uang} />
               {uang ? <Teknisi d={d} /> : <TugasSaya d={d} nama={me.nama} />}
             </div>
@@ -51,9 +49,18 @@ export default function Dashboard() {
   );
 }
 
+function Judul({ children, kanan }: { children: ReactNode; kanan?: ReactNode }) {
+  return (
+    <div className="mb-2.5 flex min-h-6 items-center justify-between gap-3">
+      <h2 className="font-title text-h4">{children}</h2>
+      {kanan}
+    </div>
+  );
+}
+
 function Kotak({ judul, kanan, children }: { judul: string; kanan?: ReactNode; children: ReactNode }) {
   return (
-    <section className="card min-w-0 p-5">
+    <section className="card min-w-0 p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-title text-h4">{judul}</h2>
         {kanan}
@@ -90,8 +97,8 @@ function Persiapan({ d, kirim }: { d: SemuaData; kirim: (a: string) => Promise<R
   return (
     <>
       {!d.orang.length && (
-        <Link href="/admin/akun" className="card flex items-center gap-4 border-ink-950 p-5">
-          <UserPlus className="h-6 w-6 shrink-0" />
+        <Link href="/admin/akun" className="card flex items-center gap-4 p-4">
+          <UserPlus01 className="h-5 w-5 shrink-0" />
           <span className="flex-1">
             <span className="block font-title text-h4">Buat akun untuk tim</span>
             <span className="text-body-s text-ink-500">Anda masih masuk memakai PIN. PIN berhenti berlaku setelah akun super admin dibuat.</span>
@@ -100,14 +107,14 @@ function Persiapan({ d, kirim }: { d: SemuaData; kirim: (a: string) => Promise<R
         </Link>
       )}
       {!d.diimpor && (
-        <div className="card flex flex-wrap items-center gap-4 p-5">
-          <Database className="h-6 w-6 shrink-0" />
+        <div className="card flex flex-wrap items-center gap-4 p-4">
+          <Database01 className="h-5 w-5 shrink-0" />
           <div className="min-w-0 flex-1 basis-64">
             <p className="font-title text-h4">Salin data cashflow lama</p>
             <p className="text-body-s text-ink-500">Transaksi, talangan, dan pengeluaran dari sheet MDFKING CASHFLOW disalin satu kali. Sheet lama tidak diubah.</p>
           </div>
           <button type="button" onClick={impor} disabled={busy} className="btn-dark">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} {busy ? 'Menyalin' : 'Salin sekarang'}
+            {busy && <Loading01 className="h-4 w-4 animate-spin" />} {busy ? 'Menyalin' : 'Salin sekarang'}
           </button>
         </div>
       )}
@@ -128,66 +135,82 @@ function Uang({ d }: { d: SemuaData }) {
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-title text-h4">Keuangan</h2>
-        <select className="input !w-auto !py-1.5" value={pilih} onChange={(e) => setPilih(e.target.value)} aria-label="Pilih bulan">
+        <select className="input !w-auto" value={pilih} onChange={(e) => setPilih(e.target.value)} aria-label="Pilih bulan">
           <option value="">Semua waktu</option>
           {bulan.map((b) => (
             <option key={b} value={b}>{namaBulan(b)}</option>
           ))}
         </select>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Pemasukan" value={rupiah(jumlah(isi, (x) => x.pemasukan))} note={`${isi.length} pembayaran`} />
         <Stat label="Laba bersih" value={rupiah(jumlah(isi, (x) => x.laba))} note="sebelum bagi hasil" />
         <Stat label="Kas saat ini" value={rupiah(s.kas)} tone={s.kas < s.talangan ? 'danger' : undefined} note={s.talangan ? `belum dikurangi talangan ${rupiah(s.talangan)}` : 'setelah pengeluaran'} />
-        <Stat label="Harus ditransfer" value={rupiah(harus)} tone={harus ? 'danger' : undefined} note={<Link href="/admin/keuangan?t=transfer" className="font-semibold text-blue-700 underline">Lihat rincian</Link>} />
+        <Stat label="Harus ditransfer" value={rupiah(harus)} tone={harus ? 'danger' : undefined} note={<Link href="/admin/keuangan?t=transfer" className="font-semibold text-blue-700 hover:underline">Lihat rincian</Link>} />
       </div>
     </section>
   );
 }
 
+interface Tugas { t: Tiket; urut: number; apa: string; warna: Warna; tombol: string }
+
 function Tindakan({ d, uang }: { d: SemuaData; uang: boolean }) {
+  const router = useRouter();
   const now = hariIni();
-  const lunas = new Set(d.transaksi.filter((x) => x.status === 'Lunas').flatMap((x) => x.tiket.split(/,\s*/)));
-  const aktif = d.tiket.filter((t) => nomor(t.status) < 4 && !lunas.has(t.id));
-  const umur = (t: Tiket) => (t.masuk ? selisihHari(t.masuk, now) : 0);
-  const telat = aktif.filter((t) => sla(t)?.telat);
-  const baru = aktif.filter((t) => !t.status && umur(t) <= 3);
-  const lama = aktif.filter((t) => !telat.includes(t) && !baru.includes(t) && nomor(t.status) < 3 && umur(t) > 3);
-  const tagih = d.tiket.filter((t) => nomor(t.status) >= 4 && punyaInvoice(t) && !lunas.has(t.id));
-  const tutup = d.tiket.filter((t) => lunas.has(t.id) && nomor(t.status) < 5);
-  const rows: { teks: string; tiket: Tiket[]; tag: string; tone: string }[] = [
-    { teks: 'Pesanan baru, belum diterima', tiket: baru, tag: 'Terima', tone: 'bg-blue-50 text-blue-700' },
-    { teks: 'Lewat batas 4 hari pengerjaan', tiket: telat, tag: 'Kejar', tone: 'bg-red-50 text-red-700' },
-    { teks: 'Pesanan lama yang belum jalan', tiket: lama, tag: 'Hubungi', tone: 'bg-red-50 text-red-700' },
-    ...(d.siap === false ? [] : [
-      { teks: 'Selesai, belum dibayar', tiket: tagih, tag: uang ? 'Tagih' : 'Ingatkan', tone: 'bg-ink-100 text-ink-800' },
-      { teks: 'Sudah lunas, status belum ditutup', tiket: tutup, tag: 'Tutup', tone: 'bg-ink-100 text-ink-800' },
-    ]),
-  ].filter((r) => r.tiket.length);
+  const rows = useMemo(() => {
+    const lunas = new Set(d.transaksi.filter((x) => x.status === 'Lunas').flatMap((x) => x.tiket.split(/,\s*/)));
+    const umur = (t: Tiket) => (t.masuk ? selisihHari(t.masuk, now) : 0);
+    const cek = (t: Tiket): Tugas | null => {
+      const n = nomor(t.status);
+      if (n < 4 && !lunas.has(t.id)) {
+        if (sla(t)?.telat) return { t, urut: 0, apa: 'Lewat batas 4 hari', warna: 'red', tombol: 'Kejar pengerjaan' };
+        if (!t.status && umur(t) <= 3) return { t, urut: 1, apa: 'Pesanan baru', warna: 'blue', tombol: 'Terima pesanan' };
+        if (n < 3 && umur(t) > 3) return { t, urut: 3, apa: 'Belum jalan', warna: 'amber', tombol: 'Hubungi pelanggan' };
+      } else if (d.siap !== false && n >= 4 && punyaInvoice(t) && !lunas.has(t.id)) return { t, urut: 2, apa: 'Belum dibayar', warna: 'amber', tombol: uang ? 'Tagih pembayaran' : 'Ingatkan finance' };
+      else if (d.siap !== false && lunas.has(t.id) && n < 5) return { t, urut: 4, apa: 'Lunas, belum ditutup', warna: 'gray', tombol: 'Tutup tiket' };
+      return null;
+    };
+    return (d.tiket.map(cek).filter(Boolean) as Tugas[]).sort((a, b) => a.urut - b.urut);
+  }, [d, uang, now]);
+  const jenis = Array.from(new Map(rows.map((r) => [r.apa, r])).values());
+  const [apa, setApa] = useState('');
+  const url = (r: Tugas) => `/admin/invoice/${r.t.id}`;
+  const kolom: Kolom<Tugas>[] = [
+    { id: 'apa', label: 'Masalah', cell: (r) => <Badge color={r.warna} dot>{r.apa}</Badge> },
+    { id: 'tiket', label: 'Tiket', cell: (r) => <Link href={url(r)} className="whitespace-nowrap font-medium text-ink-950 hover:underline">{r.t.id}</Link> },
+    { id: 'siapa', label: 'Pelanggan', cell: (r) => <span className="block max-w-[14rem]"><Sel a={r.t.nama} b={r.t.perangkat} /></span> },
+    { id: 'teknisi', label: 'Teknisi', mulai: 'xl', cell: (r) => r.t.teknisi || '-' },
+    { id: 'masuk', label: 'Masuk', mulai: 'xl', kanan: true, cell: (r) => tanggalPendek(r.t.masuk) },
+    { id: 'saran', label: 'Yang perlu dilakukan', mulai: '2xl', cell: (r) => r.tombol },
+  ];
   return (
-    <Kotak judul="Perlu tindakan">
-      {!rows.length && <Kosong>Semua beres. Tidak ada yang tertunda.</Kosong>}
-      <ul className="divide-y divide-ink-200">
-        {rows.map((r) => (
-          <li key={r.teks} className="py-3">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-body-s font-semibold">
-                {r.tiket.length} · {r.teks}
-              </p>
-              <span className={cx('shrink-0 rounded-full px-2.5 py-1 text-caption font-semibold', r.tone)}>{r.tag}</span>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {r.tiket.slice(0, 6).map((t) => (
-                <Link key={t.id} href={`/admin/invoice/${t.id}`} title={`${t.nama} · ${t.perangkat}`} className="rounded-sm border border-ink-200 px-2 py-1 text-caption hover:border-ink-950">
-                  {t.id} <span className="text-ink-500">{t.nama.trim().split(' ')[0]}</span>
-                </Link>
-              ))}
-              {r.tiket.length > 6 && <Link href="/admin/tiket" className="px-1 py-1 text-caption text-blue-700 underline">+{r.tiket.length - 6} lagi</Link>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Kotak>
+    <section className="min-w-0">
+      <Judul>Perlu tindakan</Judul>
+      <Tabel
+        key={apa}
+        label="Perlu tindakan"
+        rows={rows.filter((r) => !apa || r.apa === apa)}
+        kolom={kolom}
+        kunci={(r) => r.t.id}
+        perHalaman={10}
+        onBuka={(r) => router.push(url(r))}
+        kosong="Semua beres. Tidak ada yang tertunda."
+        atas={
+          jenis.length > 1 && (
+            <select className="input !w-auto" value={apa} onChange={(e) => setApa(e.target.value)} aria-label="Saring masalah">
+              <option value="">Semua masalah ({rows.length})</option>
+              {jenis.map((j) => <option key={j.apa} value={j.apa}>{j.apa} ({rows.filter((r) => r.apa === j.apa).length})</option>)}
+            </select>
+          )
+        }
+        hp={(r) => (
+          <Link href={url(r)} className="flex items-center justify-between gap-3 px-4 py-3">
+            <Sel a={r.t.perangkat || r.t.nama} b={`${r.t.id} · ${r.t.nama}`} />
+            <Badge color={r.warna} dot>{r.apa}</Badge>
+          </Link>
+        )}
+      />
+    </section>
   );
 }
 
@@ -203,49 +226,43 @@ function Teknisi({ d }: { d: SemuaData }) {
       utang: jumlah(d.transfer.filter((t) => t.orang === n && !t.lunas), (t) => t.jumlah),
     }))
     .sort((a, b) => b.dapat - a.dapat);
+  type Baris = (typeof list)[number];
+  const kolom: Kolom<Baris>[] = [
+    { id: 'n', label: 'Nama', sort: (t) => t.n, cell: (t) => <span className="flex items-center gap-2.5"><Inisial nama={t.n} kecil /><Sel a={t.n} b={`${t.selesai} dibayar${t.jalan ? ` · ${t.jalan} dikerjakan` : ''}`} /></span> },
+    { id: 'dapat', label: 'Pendapatan', kanan: true, sort: (t) => t.dapat, cell: (t) => <span className="font-medium text-ink-950">{rupiah(t.dapat)}</span> },
+    { id: 'utang', label: 'Belum transfer', kanan: true, sort: (t) => t.utang, cell: (t) => (t.utang ? <span className="text-amber-800">{rupiah(t.utang)}</span> : '-') },
+  ];
   return (
-    <Kotak judul="Teknisi">
-      {!list.length && <Kosong>Belum ada data.</Kosong>}
-      <ul className="divide-y divide-ink-200">
-        {list.map((t) => (
-          <li key={t.n} className="flex items-center justify-between gap-3 py-3">
-            <div>
-              <p className="text-body-s font-semibold">{t.n}</p>
-              <p className="text-caption text-ink-500">
-                {t.selesai} dibayar{t.jalan > 0 && ` · ${t.jalan} sedang dikerjakan`}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-body-s font-semibold">{rupiah(t.dapat)}</p>
-              <p className={cx('text-caption', t.utang ? 'text-red-500' : 'text-ink-500')}>{t.utang ? `belum ditransfer ${rupiah(t.utang)}` : 'semua sudah ditransfer'}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Kotak>
+    <section className="min-w-0">
+      <Judul>Teknisi</Judul>
+      <Tabel label="Teknisi" rows={list} kolom={kolom} kunci={(t) => t.n} />
+    </section>
   );
 }
 
 function TugasSaya({ d, nama }: { d: SemuaData; nama: string }) {
+  const router = useRouter();
   const list = d.tiket.filter((t) => t.teknisi === nama && nomor(t.status) < 5).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   const belum = jumlah(d.transfer.filter((t) => t.orang === nama && !t.lunas), (t) => t.jumlah);
+  const url = (t: Tiket) => `/admin/invoice/${t.id}`;
   return (
-    <Kotak judul="Tugas saya" kanan={<Link href="/admin/pendapatan" className="text-caption font-semibold text-blue-700 underline">Belum ditransfer {rupiah(belum)}</Link>}>
-      {!list.length && <Kosong>Tidak ada tiket atas nama Anda. Ambil dari menu Tiket.</Kosong>}
-      <ul className="divide-y divide-ink-200">
-        {list.map((t) => (
-          <li key={t.id}>
-            <Link href={`/admin/invoice/${t.id}`} className="flex items-center justify-between gap-3 py-3">
-              <span className="min-w-0">
-                <span className="block truncate text-body-s font-semibold">{t.perangkat}</span>
-                <span className="block truncate text-caption text-ink-500">{t.id} · {t.nama} · {t.kendala}</span>
-              </span>
-              <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-caption font-semibold', statusTone(t.status))}>{sla(t)?.teks || t.status || 'Baru'}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Kotak>
+    <section className="min-w-0">
+      <Judul kanan={<Link href="/admin/pendapatan" className="text-caption font-semibold text-blue-700 hover:underline">Belum ditransfer {rupiah(belum)}</Link>}>Tugas saya</Judul>
+      <Tabel
+        label="Tugas saya"
+        rows={list}
+        kunci={(t) => t.id}
+        onBuka={(t) => router.push(url(t))}
+        kosong="Tidak ada tiket atas nama Anda. Ambil dari menu Tiket."
+        kolom={[
+          { id: 'tiket', label: 'Tiket', cell: (t) => <Link href={url(t)} className="whitespace-nowrap font-medium text-ink-950 hover:underline">{t.id}</Link> },
+          { id: 'p', label: 'Perangkat', cell: (t) => <span className="block max-w-[14rem]"><Sel a={t.perangkat} b={t.kendala} /></span> },
+          { id: 's', label: 'Status', cell: (t) => <StatusServis status={t.status} /> },
+          { id: 'b', label: 'Batas waktu', mulai: 'xl', cell: (t) => { const x = sla(t); return x ? <Badge color={x.telat ? 'red' : 'gray'}>{x.teks}</Badge> : '-'; } },
+        ]}
+        hp={(t) => <Link href={url(t)} className="flex items-center justify-between gap-3 px-4 py-3"><Sel a={t.perangkat} b={`${t.id} · ${t.nama}`} /><StatusServis status={t.status} /></Link>}
+      />
+    </section>
   );
 }
 
@@ -268,14 +285,14 @@ function PerBulan({ d }: { d: SemuaData }) {
       }
     >
       {!data.length && <Kosong>Belum ada pembayaran yang dicatat.</Kosong>}
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {data.map((x) => (
           <li key={x.b}>
             <p className="flex justify-between text-caption">
               <span className="font-semibold">{namaBulan(x.b)} <span className="font-normal text-ink-500">· {x.n} servis</span></span>
               <span className="text-ink-500">{rupiah(x.masuk)} · laba <b className="text-ink-950">{rupiah(x.laba)}</b></span>
             </p>
-            <div className="relative mt-1.5 h-3 overflow-hidden rounded-full bg-ink-100">
+            <div className="relative mt-1.5 h-2 overflow-hidden rounded-full bg-ink-100">
               <div className="absolute inset-y-0 left-0 rounded-full bg-ink-300" style={{ width: `${(x.masuk / max) * 100}%` }} />
               <div className="absolute inset-y-0 left-0 rounded-full bg-blue-500" style={{ width: `${(Math.max(0, x.laba) / max) * 100}%` }} />
             </div>
@@ -293,11 +310,11 @@ function Kategori({ d }: { d: SemuaData }) {
   const max = list[0]?.[1] || 1;
   return (
     <Kotak judul="Pesanan per layanan">
-      <ul className="space-y-4">
+      <ul className="space-y-3">
         {list.map(([k, v]) => (
           <li key={k}>
             <p className="flex justify-between text-caption"><span className="font-semibold">{k}</span><span className="text-ink-500">{v} pesanan</span></p>
-            <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-ink-950" style={{ width: `${(v / max) * 100}%` }} /></div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-ink-950" style={{ width: `${(v / max) * 100}%` }} /></div>
           </li>
         ))}
       </ul>
@@ -320,7 +337,7 @@ function Pintasan() {
             </span>
           </Link>
         ))}
-        <a href="/" target="_blank" className="card flex items-center gap-3 p-4 text-body-s font-semibold"><FileText className="h-5 w-5" /> Lihat website</a>
+        <a href="/" target="_blank" className="card flex items-center gap-3 p-4 text-body-s font-semibold"><LinkExternal01 className="h-5 w-5" /> Lihat website</a>
       </div>
     </section>
   );

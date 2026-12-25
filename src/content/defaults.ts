@@ -947,30 +947,11 @@ Untuk drift ringan, pembersihan kadang cukup. Jika komponen sudah aus, modul ana
   },
 ];
 
+/** Item invoice yang tidak ada di daftar harga website. Sisanya diambil dari defaultPrices. */
 export const defaultPresets: InvoicePreset[] = [
-  { category: 'Mouse', name: 'Perbaikan 1 tombol', price: 65000 },
-  { category: 'Mouse', name: 'Perbaikan 2 tombol', price: 90000 },
-  { category: 'Mouse', name: 'Perbaikan scroll', price: 65000 },
-  { category: 'Mouse', name: 'Encoder Standard', price: 15000 },
-  { category: 'Mouse', name: 'Encoder TTC Gold', price: 35000 },
-  { category: 'Mouse', name: 'Switch Omron Japan', price: 30000 },
-  { category: 'Mouse', name: 'Switch Kailh Samurai', price: 30000 },
-  { category: 'Mouse', name: 'Switch HCNHK', price: 40000 },
   { category: 'Mouse', name: 'Jasa ganti baterai', price: 40000 },
-  { category: 'Keyboard', name: 'Ganti switch (per tombol)', price: 15000 },
-  { category: 'Keyboard', name: 'Ganti switch 10+ (per tombol)', price: 12000 },
-  { category: 'Keyboard', name: 'Perbaikan LED', price: 30000 },
   { category: 'Keyboard', name: 'Cleaning', price: 25000 },
-  { category: 'Joystick', name: 'Ganti 1 analog', price: 60000 },
-  { category: 'Joystick', name: 'Ganti 2 analog', price: 100000 },
-  { category: 'Joystick', name: 'Perbaikan tombol', price: 50000 },
-  { category: 'Laptop & PC', name: 'Cleaning + thermal paste', price: 100000 },
-  { category: 'Laptop & PC', name: 'Jasa pemasangan RAM', price: 50000 },
-  { category: 'Laptop & PC', name: 'Jasa pemasangan SSD (Windows + Office)', price: 100000 },
-  { category: 'Laptop & PC', name: 'Backup / pemindahan data', price: 50000 },
   { category: 'Laptop & PC', name: 'Instal ulang Windows', price: 75000 },
-  { category: 'Umum', name: 'Bongkar pasang', price: 10000 },
-  { category: 'Umum', name: 'Pengecekan / kerusakan lainnya', price: 50000 },
   { category: 'Umum', name: 'Antar jemput barang', price: 20000 },
 ];
 

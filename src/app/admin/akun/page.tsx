@@ -1,12 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Pencil, Plus, RefreshCw, Trash2, UserPlus } from 'lucide-react';
+import { Edit01, Loading01, Plus, RefreshCw01, Trash01, UserPlus01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
 import { api, forgetAll } from '@/components/admin/api';
 import { Toggle } from '@/components/admin/Fields';
 import { useMe } from '@/components/admin/Me';
-import { Field, Kosong, Modal } from '@/components/admin/ui';
+import { useFeedback } from '@/components/admin/feedback';
+import { Field, Modal } from '@/components/admin/ui';
+import { Badge, Inisial, MenuAksi } from '@/components/untitled/base';
+import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
 import type { AkunInfo } from '@/lib/bisnis';
 import { cx } from '@/lib/format';
 import { ROLES, type Role } from '@/lib/roles';
@@ -22,6 +25,7 @@ function acak() {
 
 export default function Akun() {
   const me = useMe();
+  const { tanya, pesan } = useFeedback();
   const [akun, setAkun] = useState<AkunInfo[] | null>(null);
   const [err, setErr] = useState('');
   const [form, setForm] = useState<(Isi & { baru: boolean }) | null>(null);
@@ -59,21 +63,32 @@ export default function Akun() {
       return;
     }
     await load();
+    pesan({ teks: `Akun ${form!.nama} tersimpan.` });
   };
   const hapus = async (a: AkunInfo) => {
-    if (!window.confirm(`Hapus akun ${a.nama}? Catatan pekerjaannya tetap ada.`)) return;
+    if (!(await tanya({ judul: `Hapus akun ${a.nama}?`, isi: 'Orangnya tidak bisa masuk lagi. Catatan pekerjaannya tetap ada.', tombol: 'Hapus akun', bahaya: true }))) return;
     try {
       await api(`/api/admin/akun?user=${encodeURIComponent(a.user)}`, { method: 'DELETE' });
       await load();
+      pesan({ teks: `Akun ${a.nama} dihapus.` });
     } catch (e) {
       setErr((e as Error).message);
     }
   };
 
+  const buka = (a: AkunInfo) => setForm({ user: a.user, nama: a.nama, peran: a.peran, aktif: a.aktif, password: '', baru: false });
+  const aksi = (a: AkunInfo) => <MenuAksi label={`Aksi akun ${a.nama}`} items={[{ label: 'Ubah atau ganti kata sandi', icon: Edit01, onAction: () => buka(a) }, a.user !== me.user && { label: 'Hapus', icon: Trash01, danger: true, onAction: () => hapus(a) }]} />;
+  const kolom: Kolom<AkunInfo>[] = [
+    { id: 'nama', label: 'Nama', sort: (a) => a.nama, cell: (a) => <span className="flex items-center gap-3"><Inisial nama={a.nama} /><Sel a={a.nama} b={`@${a.user}`} /></span> },
+    { id: 'peran', label: 'Role', sort: (a) => a.peran.join(), cell: (a) => <span className="flex flex-wrap gap-1">{a.peran.map((p) => <Badge key={p} color={p === 'super' ? 'purple' : p === 'finance' ? 'green' : p === 'website' ? 'amber' : 'blue'}>{ROLES[p]?.label}</Badge>)}</span> },
+    { id: 'aktif', label: 'Status', sort: (a) => (a.aktif ? 0 : 1), cell: (a) => <Badge color={a.aktif ? 'green' : 'gray'} dot>{a.aktif ? 'Aktif' : 'Nonaktif'}</Badge> },
+    { id: 'aksi', label: '', lebar: 'w-12', kanan: true, cell: aksi },
+  ];
+
   return (
     <AdminFrame
       title="Akun & riwayat"
-      actions={akun && akun.length > 0 ? <button type="button" onClick={() => setForm({ user: '', nama: '', peran: ['teknisi'], aktif: true, password: acak(), baru: true })} className="btn-dark px-4"><Plus className="h-4 w-4" /> <span className="hidden sm:inline">Tambah akun</span></button> : undefined}
+      actions={akun && akun.length > 0 ? <button type="button" onClick={() => setForm({ user: '', nama: '', peran: ['teknisi'], aktif: true, password: acak(), baru: true })} className="btn-primary"><Plus className="h-4 w-4" /> <span className="hidden sm:inline">Tambah akun</span></button> : undefined}
     >
       {err && <div className="mb-4"><Notice tone="error">{err}</Notice></div>}
       {!akun ? (
@@ -82,40 +97,45 @@ export default function Akun() {
         <Perdana />
       ) : (
         <div className="space-y-6">
-          <ul className="grid gap-3 md:grid-cols-2">
-            {akun.map((a) => (
-              <li key={a.user} className={cx('card flex items-center gap-3 p-4', !a.aktif && 'opacity-60')}>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-950 font-bold text-ink-0">{a.nama.slice(0, 1).toUpperCase()}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-body-s font-semibold">{a.nama} <span className="font-normal text-ink-500">@{a.user}</span></p>
-                  <p className="truncate text-caption text-ink-500">{a.peran.map((p) => ROLES[p]?.label).join(', ')}{!a.aktif && ' · nonaktif'}</p>
-                </div>
-                <button type="button" onClick={() => setForm({ user: a.user, nama: a.nama, peran: a.peran, aktif: a.aktif, password: '', baru: false })} className="flex h-9 w-9 items-center justify-center text-ink-500 hover:text-ink-950" aria-label={`Ubah ${a.nama}`}><Pencil className="h-4 w-4" /></button>
-                {a.user !== me.user && <button type="button" onClick={() => hapus(a)} className="flex h-9 w-9 items-center justify-center text-ink-500 hover:text-red-500" aria-label={`Hapus ${a.nama}`}><Trash2 className="h-4 w-4" /></button>}
-              </li>
-            ))}
-          </ul>
+          <Tabel
+            label="Daftar akun"
+            rows={akun}
+            kolom={kolom}
+            kunci={(a) => a.user}
+            onBuka={buka}
+            redup={(a) => !a.aktif}
+            hp={(a) => (
+              <div className="flex items-center gap-3 py-3 pl-4 pr-2">
+                <Inisial nama={a.nama} />
+                <span className="min-w-0 flex-1"><Sel a={a.nama} b={`@${a.user} · ${a.peran.map((p) => ROLES[p]?.label).join(', ')}`} /></span>
+                {aksi(a)}
+              </div>
+            )}
+          />
 
-          <section className="card">
-            <div className="flex items-center justify-between gap-3 p-5">
+          <section>
+            <div className="mb-3 flex items-end justify-between gap-3">
               <div>
                 <h2 className="font-title text-h4">Riwayat perubahan</h2>
                 <p className="text-caption text-ink-500">Siapa mengubah apa, 100 catatan terakhir.</p>
               </div>
-              <button type="button" onClick={bukaRiwayat} disabled={memuat} className="btn-outline px-4">
-                {memuat ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} {riwayat ? 'Perbarui' : 'Tampilkan'}
+              <button type="button" onClick={bukaRiwayat} disabled={memuat} className="btn-outline">
+                {memuat ? <Loading01 className="h-4 w-4 animate-spin" /> : <RefreshCw01 className="h-4 w-4 text-ink-400" />} {riwayat ? 'Perbarui' : 'Tampilkan'}
               </button>
             </div>
             {riwayat && (
-              <ul className="divide-y divide-ink-200 border-t border-ink-200">
-                {!riwayat.length && <Kosong>Belum ada perubahan.</Kosong>}
-                {riwayat.map((r, i) => (
-                  <li key={i} className="px-5 py-3 text-body-s">
-                    <span className="font-semibold">{r.siapa}</span> <span className="break-words">{r.ket}</span>
-                    <span className="block text-caption text-ink-500">{r.waktu}</span>
-                  </li>
-                ))}
-              </ul>
+              <Tabel
+                label="Riwayat perubahan"
+                rows={riwayat.map((r, i) => ({ ...r, i: String(i) }))}
+                kunci={(r) => r.i}
+                kosong="Belum ada perubahan."
+                kolom={[
+                  { id: 'waktu', label: 'Waktu', lebar: 'w-44', cell: (r) => <span className="tabular whitespace-nowrap">{r.waktu}</span> },
+                  { id: 'siapa', label: 'Siapa', lebar: 'w-40', sort: (r) => r.siapa, cell: (r) => <span className="font-medium text-ink-950">{r.siapa}</span> },
+                  { id: 'ket', label: 'Perubahan', cell: (r) => <span className="break-words">{r.ket}</span> },
+                ]}
+                hp={(r) => <p className="px-4 py-3 text-body-s"><b className="font-semibold">{r.siapa}</b> {r.ket}<span className="block text-caption text-ink-500">{r.waktu}</span></p>}
+              />
             )}
           </section>
         </div>
@@ -155,7 +175,7 @@ function PilihRole({ peran, onChange }: { peran: Role[]; onChange: (p: Role[]) =
       <legend className="label">Role (boleh lebih dari satu)</legend>
       <div className="space-y-2">
         {(Object.keys(ROLES) as Role[]).map((r) => (
-          <label key={r} className={cx('flex cursor-pointer items-start gap-3 rounded-sm border p-3', peran.includes(r) ? 'border-ink-950' : 'border-ink-200')}>
+          <label key={r} className={cx('flex cursor-pointer items-start gap-3 rounded-sm border px-3 py-2', peran.includes(r) ? 'border-ink-950' : 'border-ink-200')}>
             <input type="checkbox" className="mt-1" checked={peran.includes(r)} onChange={(e) => onChange(e.target.checked ? [...peran, r] : peran.filter((x) => x !== r))} />
             <span>
               <span className="block text-body-s font-semibold">{ROLES[r].label}</span>
@@ -198,17 +218,17 @@ function Perdana() {
   return (
     <section className="card">
       <div className="p-5">
-        <h2 className="flex items-center gap-2 font-title text-h4"><UserPlus className="h-5 w-5" /> Buat akun tim</h2>
+        <h2 className="flex items-center gap-2 font-title text-h4"><UserPlus01 className="h-5 w-5" /> Buat akun tim</h2>
         <p className="mt-1 text-body-s text-ink-500">Kata sandi sudah dibuatkan dan boleh diganti. Salin dulu semuanya, karena setelah disimpan tidak bisa dilihat lagi. Masing-masing orang bisa menggantinya sendiri setelah masuk.</p>
       </div>
       <ul className="divide-y divide-ink-200 border-y border-ink-200">
         {list.map((a, i) => (
-          <li key={i} className="grid grid-cols-2 gap-3 px-5 py-4 lg:grid-cols-[1fr_1fr_1.2fr_1.2fr_2.5rem] lg:items-end">
+          <li key={i} className="grid grid-cols-2 gap-3 px-5 py-3 lg:grid-cols-[1fr_1fr_1.2fr_1.2fr_2.5rem] lg:items-end">
             <Field label="Nama"><input className="input" value={a.nama} onChange={(e) => set(i, { nama: e.target.value })} /></Field>
             <Field label="Username"><input className="input" value={a.user} autoCapitalize="none" onChange={(e) => set(i, { user: e.target.value.toLowerCase() })} /></Field>
             <Field label="Role"><select className="input" value={a.peran[0]} onChange={(e) => set(i, { peran: [e.target.value as Role] })}>{(Object.keys(ROLES) as Role[]).map((r) => <option key={r} value={r}>{ROLES[r].label}</option>)}</select></Field>
             <Field label="Kata sandi"><input className="input font-mono" value={a.password} autoComplete="off" onChange={(e) => set(i, { password: e.target.value })} /></Field>
-            <button type="button" onClick={() => setList((l) => l.filter((_, k) => k !== i))} className="flex h-11 items-center justify-center text-ink-500 hover:text-red-500" aria-label={`Hapus ${a.nama}`}><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setList((l) => l.filter((_, k) => k !== i))} className="flex h-9 items-center justify-center text-ink-500 hover:text-red-500" aria-label={`Hapus ${a.nama}`}><Trash01 className="h-4 w-4" /></button>
           </li>
         ))}
       </ul>
@@ -216,7 +236,7 @@ function Perdana() {
         {err && <Notice tone="error">{err}</Notice>}
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={copy} className="btn-outline">{salin ? 'Tersalin' : '1. Salin semua kata sandi'}</button>
-          <button type="button" onClick={buat} disabled={busy || !salin} className="btn-primary" title={salin ? undefined : 'Salin kata sandinya dulu'}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} 2. Buat {list.length} akun</button>
+          <button type="button" onClick={buat} disabled={busy || !salin} className="btn-primary" title={salin ? undefined : 'Salin kata sandinya dulu'}>{busy && <Loading01 className="h-4 w-4 animate-spin" />} 2. Buat {list.length} akun</button>
         </div>
         <p className="text-caption text-ink-500">Setelah ini Anda diminta masuk lagi dengan akun super admin, dan PIN tidak berlaku.</p>
       </div>

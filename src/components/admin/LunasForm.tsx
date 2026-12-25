@@ -8,7 +8,7 @@ import { Toggle, MoneyInput } from './Fields';
 import { BiayaServis, Field, Modal, cekBiaya, daftarOrang, daftarTeknisi } from './ui';
 
 const ANTAR = /antar|jemput|ongkir/i;
-const JASA = /jasa|servis|service|perbaik|repair|clean|bongkar|pasang|ganti|instal|cek|promo|potongan|diskon|backup/i;
+const JASA = /jasa|servis|service|perbaik|repair|clean|bongkar|pasang|ganti|instal|cek|rusak|rakit|upgrade|pindah|promo|potongan|diskon|backup/i;
 
 /** Tebak biaya dari rincian invoice: item antar jemput, dan item yang bukan jasa. Selalu bisa diubah. */
 export function tebakBiaya(items: Line[], teknisi: string): { sparepart: Biaya[]; antar: Biaya[] } {

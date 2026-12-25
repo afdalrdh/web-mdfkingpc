@@ -30,6 +30,13 @@ async function loadFromSheets(): Promise<Partial<SiteContent>> {
 const OLD_SHOP = /^https?:\/\/(www\.)?tokopedia\.com\/mdfkingpc\/?$/i;
 const fixShop = (url: string) => (OLD_SHOP.test(url || '') ? defaultContent.settings.tokopediaUrl : url);
 
+// Item invoice lama yang harganya sekarang diambil dari daftar harga website.
+const PINDAH = new Set([
+  'Perbaikan 1 tombol', 'Perbaikan 2 tombol', 'Perbaikan scroll', 'Encoder Standard', 'Encoder TTC Gold', 'Switch Omron Japan', 'Switch Kailh Samurai', 'Switch HCNHK',
+  'Ganti switch (per tombol)', 'Ganti switch 10+ (per tombol)', 'Perbaikan LED', 'Ganti 1 analog', 'Ganti 2 analog', 'Perbaikan tombol', 'Cleaning + thermal paste',
+  'Jasa pemasangan RAM', 'Jasa pemasangan SSD (Windows + Office)', 'Backup / pemindahan data', 'Bongkar pasang', 'Pengecekan / kerusakan lainnya',
+]);
+
 export function mergeContent(remote: Partial<SiteContent>): SiteContent {
   const settings = { ...defaultContent.settings, ...(remote.settings || {}) };
   return {
@@ -38,7 +45,7 @@ export function mergeContent(remote: Partial<SiteContent>): SiteContent {
     prices: remote.prices?.length ? remote.prices : defaultContent.prices,
     products: (remote.products?.length ? remote.products : defaultContent.products).map((p) => ({ ...p, tokopediaUrl: fixShop(p.tokopediaUrl) })),
     articles: remote.articles?.length ? remote.articles : defaultContent.articles,
-    presets: remote.presets?.length ? remote.presets : defaultContent.presets,
+    presets: (remote.presets?.length ? remote.presets : defaultContent.presets).filter((p) => !PINDAH.has(p.name)),
   };
 }
 
