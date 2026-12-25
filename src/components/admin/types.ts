@@ -25,7 +25,8 @@ export interface InvoiceItem {
   group: string;
   name: string;
   qty: number;
-  price: number;
+  price: number; // minus = potongan harga
+  discount?: boolean; // baris potongan yang nilainya masih 0
 }
 
 export function statusTone(status: string): string {

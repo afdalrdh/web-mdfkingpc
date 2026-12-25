@@ -27,7 +27,7 @@ const nextConfig = {
       { source: '/layanan/rakit-pc-gaming', destination: '/layanan/upgrade-rakit-pc', permanent: true },
       { source: '/pesanan-saya', destination: '/', permanent: false },
       { source: '/pengaturan-akun', destination: '/', permanent: false },
-      { source: '/admin/cashflow', destination: '/admin', permanent: false },
+      { source: '/admin/cashflow', destination: '/admin/keuangan', permanent: false },
     ];
   },
   async headers() {

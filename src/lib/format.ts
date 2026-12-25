@@ -3,7 +3,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mdfkin
 export function rupiah(n: number | string): string {
   const v = typeof n === 'string' ? Number(n) : n;
   if (!Number.isFinite(v)) return String(n);
-  return 'Rp' + Math.round(v).toLocaleString('id-ID');
+  return (v < 0 ? '−Rp' : 'Rp') + Math.abs(Math.round(v)).toLocaleString('id-ID');
 }
 
 export function waLink(phone: string, text?: string): string {

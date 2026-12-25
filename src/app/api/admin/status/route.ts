@@ -1,12 +1,6 @@
 import { NextResponse } from 'next/server';
-import { sheetsPost } from '@/lib/sheets';
 
-export async function POST(req: Request) {
-  try {
-    const { id, status } = (await req.json()) as { id: string; status: string };
-    await sheetsPost('updateStatus', { id, status });
-    return NextResponse.json({ ok: true });
-  } catch (e) {
-    return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 500 });
-  }
+/** Digantikan oleh /api/admin/bisnis. */
+export async function POST() {
+  return NextResponse.json({ ok: false, error: 'Endpoint ini sudah tidak dipakai.' }, { status: 410 });
 }

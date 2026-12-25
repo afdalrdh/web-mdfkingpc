@@ -1,30 +1,28 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { CMS_TAG, getContentFresh } from '@/lib/content';
-import { sheetsPost } from '@/lib/sheets';
+import { quickCms } from '@/lib/admin-cache';
+import { jaga } from '@/lib/admin-guard';
+import { CMS_TAG, getContentFresh, withStored } from '@/lib/content';
+import { sheetsConfigured, sheetsPost } from '@/lib/sheets';
 import type { CollectionKey } from '@/content/types';
 
 export const dynamic = 'force-dynamic';
 const KEYS: CollectionKey[] = ['settings', 'services', 'prices', 'products', 'articles', 'presets'];
 
-export async function GET() {
-  try {
-    const { content, stored } = await getContentFresh();
-    return NextResponse.json({ ok: true, content, stored });
-  } catch (e) {
-    return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 500 });
+/** Boleh dibaca semua yang masuk: isinya memang tampil di website, dan item cepat dipakai di halaman invoice. */
+export const GET = jaga(null, async (req) => {
+  if (sheetsConfigured() && new URL(req.url).searchParams.has('cepat')) {
+    const { at, data } = await quickCms();
+    return NextResponse.json({ ok: true, at, ...withStored(data) });
   }
-}
+  return NextResponse.json({ ok: true, at: Date.now(), ...(await getContentFresh()) });
+});
 
-export async function POST(req: Request) {
-  try {
-    const { collection, items } = (await req.json()) as { collection: CollectionKey; items: unknown };
-    if (!KEYS.includes(collection)) return NextResponse.json({ ok: false, error: 'Koleksi tidak dikenal' }, { status: 400 });
-    await sheetsPost('saveCollection', { collection, items });
-    revalidateTag(CMS_TAG);
-    revalidatePath('/', 'layout');
-    return NextResponse.json({ ok: true });
-  } catch (e) {
-    return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 500 });
-  }
-}
+export const POST = jaga('konten', async (req) => {
+  const { collection, items } = (await req.json()) as { collection: CollectionKey; items: unknown };
+  if (!KEYS.includes(collection)) return NextResponse.json({ ok: false, error: 'Koleksi tidak dikenal' }, { status: 400 });
+  await sheetsPost('saveCollection', { collection, items });
+  revalidateTag(CMS_TAG);
+  revalidatePath('/', 'layout');
+  return NextResponse.json({ ok: true });
+});

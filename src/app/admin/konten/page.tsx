@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Check, ChevronDown, ChevronRight, Copy, ExternalLink, Loader2, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
-import { api } from '@/components/admin/api';
+import { api, apiQuick, forget } from '@/components/admin/api';
 import { MENUS, SECTIONS, sectionFields, type FieldGroup, type SectionDef } from '@/components/admin/schemas';
 import { FieldGrid, MoneyInput, Toggle, type FieldCtx } from '@/components/admin/Fields';
 import { Previews } from '@/components/admin/Previews';
@@ -35,6 +35,19 @@ function dirtySections(content: SiteContent | null, drafts: Drafts): SectionDef[
     const keys = sectionFields(s).flatMap((f) => (f.key === 'whatsapp' ? ['whatsapp', 'whatsappDisplay'] : [f.key]));
     return keys.some((k) => !same(d[k], (content[s.key] as any)[k]));
   });
+}
+
+/** Pindahkan perubahan yang belum disimpan ke data terbaru. */
+function rebase(d: Drafts, old: SiteContent, now: SiteContent, onLost: () => void): Drafts {
+  const out: Drafts = {};
+  (Object.keys(d) as CollectionKey[]).forEach((k) => {
+    if (same(old[k], now[k])) out[k] = d[k];
+    else if (k === 'settings') {
+      const changed = Object.entries(d[k]).filter(([f, v]) => !same(v, (old.settings as any)[f]));
+      if (changed.length) out[k] = { ...now.settings, ...Object.fromEntries(changed) };
+    } else if (!same(d[k], old[k])) onLost();
+  });
+  return out;
 }
 
 /** Lengkapi alamat halaman yang kosong, lalu cek isian wajib. */
@@ -70,6 +83,8 @@ function Konten() {
   const [content, setContent] = useState<SiteContent | null>(null);
   const [stored, setStored] = useState<string[]>([]);
   const [drafts, setDrafts] = useState<Drafts>({});
+  const [fresh, setFresh] = useState(false); // false = masih menampilkan salinan
+  const shown = useRef<SiteContent | null>(null);
   const [loadErr, setLoadErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -82,9 +97,15 @@ function Konten() {
   const load = useCallback(async () => {
     setLoadErr('');
     try {
-      const res = await api<{ content: SiteContent; stored: string[] }>('/api/admin/content');
-      setContent(res.content);
-      setStored(res.stored);
+      await apiQuick<{ at: number; content: SiteContent; stored: string[] }>('/api/admin/content', (res, isFresh) => {
+        const old = shown.current;
+        shown.current = res.content;
+        setContent(res.content);
+        setStored(res.stored);
+        setFresh(isFresh);
+        // Sudah mulai mengubah saat salinan masih tampil: pertahankan, kecuali isinya ternyata berubah di Google Sheets.
+        if (old) setDrafts((d) => rebase(d, old, res.content, () => setToast({ text: 'Bagian ini baru saja diubah dari tempat lain. Isinya sudah diperbarui, silakan ulangi perubahan Anda.', tone: 'error' })));
+      });
     } catch (e) {
       setLoadErr((e as Error).message);
     }
@@ -123,6 +144,11 @@ function Konten() {
 
   const save = async () => {
     if (!content || saving || !dirty.length) return;
+    if (!fresh) {
+      setToast({ text: 'Sebentar, masih mencocokkan dengan data terbaru. Coba simpan lagi beberapa detik lagi.', tone: 'error' });
+      load();
+      return;
+    }
     const ready: Drafts = {};
     for (const key of dirtyKeys) {
       const s = SECTIONS.find((x) => x.key === key)!;
@@ -139,12 +165,14 @@ function Konten() {
       ready[key] = r.list;
     }
     setSaving(true);
+    forget('/api/admin/content');
     let done = content;
     try {
       for (const key of dirtyKeys) {
         await api('/api/admin/content', { method: 'POST', body: JSON.stringify({ collection: key, items: ready[key] }) });
         done = { ...done, [key]: ready[key] };
         setContent(done);
+        shown.current = done;
         setStored((st) => Array.from(new Set([...st, key])));
         setDrafts((d) => {
           const { [key]: _, ...rest } = d;
@@ -272,7 +300,7 @@ function Konten() {
     >
       {loadErr && (
         <Notice tone="error">
-          Konten tidak bisa dimuat. {loadErr}{' '}
+          {content ? 'Yang tampil adalah salinan terakhir. Data terbaru belum bisa diambil, jadi perubahan belum bisa disimpan.' : 'Konten tidak bisa dimuat.'} {loadErr}{' '}
           <button type="button" onClick={load} className="font-semibold underline">
             Coba lagi
           </button>
@@ -372,7 +400,7 @@ function Konten() {
       )}
 
       {/* Bilah simpan: hanya muncul kalau ada perubahan */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex flex-col items-center gap-2 px-3 pb-3 sm:bottom-0 sm:pb-5 lg:left-60">
+      <div className="pointer-events-none fixed inset-x-0 bottom-16 z-40 flex flex-col items-center gap-2 px-3 pb-3 lg:bottom-0 lg:pb-5 lg:left-60">
         {toast && (
           <div role={toast.tone === 'error' ? 'alert' : 'status'} className={cx('pointer-events-auto flex max-w-xl items-center gap-3 rounded-sm px-4 py-3 text-body-s text-white shadow-lift', toast.tone === 'error' ? 'bg-red-600' : 'bg-[#1f1f1f]')}>
             {toast.tone === 'error' ? <AlertCircle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0" />}

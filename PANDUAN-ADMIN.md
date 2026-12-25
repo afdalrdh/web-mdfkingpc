@@ -11,7 +11,7 @@ Semua konten website dan invoice disimpan di spreadsheet **Servis MDFKINGPC** ya
 3. Ganti baris `var API_KEY = 'GANTI-DENGAN-KATA-SANDI-ACAK';` dengan kata sandi acak yang panjang.
 4. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**. Klik **Deploy**, izinkan akses (Advanced → Go to project), lalu salin **Web app URL**.
 5. Di Vercel → Project → **Settings → Environment Variables**, isi:
-   - `ADMIN_PIN` = PIN untuk masuk admin
+   - `ADMIN_PIN` = PIN untuk masuk pertama kali, sebelum akun dibuat
    - `SHEETS_API_URL` = Web app URL dari langkah 4
    - `SHEETS_API_KEY` = kata sandi dari langkah 3
    - `NEXT_PUBLIC_SITE_URL` = `https://www.mdfkingpc.store`
@@ -20,16 +20,57 @@ Semua konten website dan invoice disimpan di spreadsheet **Servis MDFKINGPC** ya
 > Script ini tidak mengubah Apps Script invoice yang sudah ada. Ia hanya membaca `Master_Servis`, menulis ke `Tabel_Detail_Invoice`, dan membuat tab baru `Website_CMS` untuk konten website.
 > Jika `WebsiteAPI.gs` diubah: Deploy → Manage deployments → Edit → Version: **New version** → Deploy.
 
-## 2. Membuat invoice dari HP
+### Pasang Bisnis.gs: akun, keuangan, dan dashboard (sekali saja)
 
-1. Buka `/admin`, masukkan PIN.
-2. Tab **Tiket**: pilih tiket (filter "Belum ada invoice" untuk yang perlu ditagih).
-3. Tekan item di **Tambah cepat** (harga otomatis), atau **Item lain** untuk item bebas. Atur qty dan harga.
-4. Pelanggan yang ikut promo testimoni punya tombol **Gratiskan bongkar pasang**.
-5. Pilih status pengerjaan, lalu **Simpan invoice**. Item ditulis ke `Tabel_Detail_Invoice`; total dan ringkasan tindakan ditulis ke `Master_Servis`.
-6. Setelah tersimpan: **Buka invoice** (tampilan Apps Script yang sama seperti sekarang: Kirim WA, Email, Print, PDF), **Kirim WA** langsung ke pelanggan, atau **Salin link**.
+1. Buka project Apps Script **MDFKINGPC Website API** (bukan "mdfkingpc Form"). Tekan **+** di sebelah Files → **Script** → beri nama `Bisnis`. Hapus isinya, tempel seluruh isi `apps-script/Bisnis.gs`.
+2. Di file utama, cari baris yang diawali `default: return json_(` lalu ganti satu baris itu menjadi:
+   `default: return bisnis_(p);`
+3. Simpan. Di pilihan fungsi bagian atas pilih **siapkanBisnis**, tekan **Run**, izinkan akses kalau diminta.
+4. **Deploy → Manage deployments → ikon pensil → New version → Deploy.**
+5. Masuk ke `/admin` memakai PIN, buka **Akun & riwayat**, salin kata sandinya, lalu buat akun. Setelah itu PIN tidak berlaku.
+6. Masuk sebagai super admin, lalu tekan **Salin sekarang** di dashboard untuk memindahkan data cashflow lama.
 
-Menyimpan ulang tiket yang sama akan mengganti item invoice tiket itu (tidak dobel).
+Data keuangan disimpan di spreadsheet baru yang privat, **MDFKINGPC Keuangan (Website)**. Jangan diubah langsung di sana kecuali perlu.
+Lupa kata sandi super admin: jalankan fungsi `resetAkun` di Apps Script, lalu masuk lagi memakai PIN.
+
+### Hak akses
+
+| Role | Akses |
+| --- | --- |
+| Super admin | Semua, termasuk akun dan persentase bagi hasil |
+| Finance | Tiket, invoice, pembayaran, pengeluaran, transfer |
+| Teknisi | Semua tiket, invoice, biaya servis, pendapatan sendiri |
+| Admin website | Konten, produk, artikel, promo, testimoni |
+
+Satu orang boleh punya lebih dari satu role.
+
+### Alur servis dan uang
+
+1. **Teknisi**: buka tiket, isi status dan nama teknisi, buat invoice, lalu isi **Biaya servis** (harga beli sparepart dan siapa yang membayarnya, siapa yang antar jemput).
+2. **Finance**: setelah pelanggan membayar, tekan **Catat lunas** di tiket itu. Bagi hasil dihitung otomatis.
+3. **Finance**: menu **Keuangan → Transfer** menunjukkan siapa harus ditransfer berapa. Tandai setelah dikirim.
+4. Belanja toko (alat, iklan, domain) dicatat di **Keuangan → Pengeluaran**. Kalau ditalangi seseorang, otomatis masuk daftar Transfer.
+
+Laba = uang masuk − sparepart − antar jemput. Persentase diubah super admin di **Keuangan → Bagi hasil** dan hanya berlaku untuk pembayaran sesudahnya.
+
+## 2. Membuat dan mengirim invoice
+
+1. Buka menu **Tiket & Invoice**. Daftar tiket diambil dari `Master_Servis`. Tekan **Buat invoice**.
+2. Tekan item yang dibutuhkan. Item bertanda biru disarankan dari isian form pelanggan. Ada juga **Item lain** dan **Potongan harga** (nilainya minus).
+3. Pelanggan yang ikut promo punya tombol **Gratiskan bongkar pasang**.
+4. Pratinjau di samping (di HP: tab **Pratinjau**) sama dengan PDF yang akan dikirim.
+5. Tekan **Simpan & buat PDF**. Rincian ditulis ke `Tabel_Detail_Invoice`, total dan ringkasan ke `Master_Servis`, PDF ke folder Drive **Invoice MDFKINGPC**.
+6. Kirim: **Kirim WhatsApp**, **Siapkan email** (draf Gmail dengan PDF terlampir), **Print**, **Buka PDF**, atau **Salin link**.
+
+Menyimpan ulang tiket yang sama mengganti rinciannya (tidak dobel), dan PDF lama diganti yang baru. Tombol "View Invoice" di AppSheet tetap jalan.
+
+### Mengaktifkan tombol "Siapkan email" (sekali saja)
+
+1. Buka project Apps Script invoice (**mdfkingpc Form**) → tanda **+** di sebelah Files → **Script** → beri nama `InvoiceWebsite`.
+2. Hapus isinya, tempel seluruh isi `apps-script/InvoiceWebsite.gs`, simpan. `Code.gs` dan `Logo.gs` tidak diubah.
+3. **Deploy → Manage deployments → ikon pensil → Version: New version → Deploy.** Jangan pakai "New deployment", karena link-nya akan berubah.
+
+Kalau alamat, rekening, atau tata letak invoice diubah, ubah di dua tempat: `Code.gs` dan `src/lib/invoice.ts`.
 
 ## 3. Mengubah konten website
 
@@ -64,7 +105,6 @@ Foto yang diunggah disimpan di Google Drive folder **MDFKINGPC Website**.
 Yang masih perlu dicek:
 
 - [ ] Produk di Toko masih **data contoh** (harga, spesifikasi, link). Ganti dengan produk asli.
-- [ ] Alamat Cimahi: website memakai "Jl. Terusan Karang Sari No.312, Melong", invoice memakai "Jl. Kebon kopi, Blok Citopeng No 312". Samakan.
 - [ ] Jam buka dan jawaban FAQ.
 
 ## 5. Catatan teknis

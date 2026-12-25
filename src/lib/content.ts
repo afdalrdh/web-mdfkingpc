@@ -6,17 +6,25 @@ import { sheetsConfigured, sheetsGet } from './sheets';
 
 export const CMS_TAG = 'cms';
 
+/**
+ * Jangan pakai cache: 'no-store' di sini: Next.js menolaknya di halaman statis, akibatnya website selalu memakai isi bawaan.
+ * Parameter t membuat setiap pembacaan benar-benar baru; penyimpanannya diatur unstable_cache di bawah.
+ */
+const cached = unstable_cache(
+  () => sheetsGet<Partial<SiteContent>>('cms', { t: String(Date.now()) }, { next: { revalidate: 300 } }),
+  ['cms-content-v2'],
+  { revalidate: 300, tags: [CMS_TAG] },
+);
+
 async function loadFromSheets(): Promise<Partial<SiteContent>> {
   if (!sheetsConfigured()) return {};
   try {
-    return await sheetsGet<Partial<SiteContent>>('cms', {}, { cache: 'no-store' });
+    return await cached();
   } catch (err) {
     console.error('[cms] gagal membaca Google Sheets, memakai konten bawaan:', err);
     return {};
   }
 }
-
-const cached = unstable_cache(loadFromSheets, ['cms-content-v1'], { revalidate: 300, tags: [CMS_TAG] });
 
 // Alamat toko lama yang mungkin masih tersimpan di Google Sheets, diganti ke toko yang benar.
 const OLD_SHOP = /^https?:\/\/(www\.)?tokopedia\.com\/mdfkingpc\/?$/i;
@@ -35,13 +43,16 @@ export function mergeContent(remote: Partial<SiteContent>): SiteContent {
 }
 
 export async function getContent(): Promise<SiteContent> {
-  return mergeContent(await cached());
+  return mergeContent(await loadFromSheets());
 }
 
 /** Untuk admin: selalu ambil data terbaru tanpa cache. */
 export async function getContentFresh(): Promise<{ content: SiteContent; stored: string[] }> {
   if (!sheetsConfigured()) return { content: defaultContent, stored: [] };
-  const remote = await sheetsGet<Partial<SiteContent>>('cms', {}, { cache: 'no-store' });
+  return withStored(await sheetsGet<Partial<SiteContent>>('cms', {}, { cache: 'no-store' }));
+}
+
+export function withStored(remote: Partial<SiteContent>): { content: SiteContent; stored: string[] } {
   const stored = Object.entries(remote)
     .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
     .map(([k]) => k);

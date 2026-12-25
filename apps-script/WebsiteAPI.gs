@@ -56,7 +56,7 @@ function handle_(p) {
       case 'saveInvoice': return json_(saveInvoice_(p));
       case 'updateStatus': return json_(updateStatus_(p.id, p.status));
       case 'uploadImage': return json_(uploadImage_(p));
-      default: return json_({ ok: false, error: 'Aksi tidak dikenal: ' + p.action });
+      default: return bisnis_(p); // ada di Bisnis.gs
     }
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -236,10 +236,6 @@ function readTicket_(id) {
   throw new Error('Tiket ' + id + ' tidak ditemukan');
 }
 
-function formatRp_(n) {
-  return 'Rp ' + Number(n || 0).toLocaleString('en-US');
-}
-
 function saveInvoice_(p) {
   var id = String(p.id || '');
   var items = p.items || [];
@@ -278,7 +274,7 @@ function saveInvoice_(p) {
     var mh = headerIndex_(mv[0]);
     for (var r = 1; r < mv.length; r++) {
       if (String(mv[r][mh['ID Tiket']]) !== id) continue;
-      if (mh['Total Biaya (Rp)'] !== undefined) ms.getRange(r + 1, mh['Total Biaya (Rp)'] + 1).setValue(formatRp_(total));
+      if (mh['Total Biaya (Rp)'] !== undefined) ms.getRange(r + 1, mh['Total Biaya (Rp)'] + 1).setValue(total).setNumberFormat('"Rp "#,##0');
       if (p.tindakan !== undefined && mh['Tindakan & Suku Cadang (Admin)'] !== undefined) {
         ms.getRange(r + 1, mh['Tindakan & Suku Cadang (Admin)'] + 1).setValue(String(p.tindakan));
       }

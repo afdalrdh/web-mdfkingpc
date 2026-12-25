@@ -15,6 +15,57 @@ export async function api<T = any>(url: string, init?: RequestInit): Promise<T> 
   return json as T;
 }
 
+const FRESH = 15_000;
+const boxKey = (url: string) => `mdf:${url}`;
+
+/** Buang salinan di browser, dipanggil setelah menyimpan. */
+export function forget(...urls: string[]) {
+  try {
+    urls.forEach((u) => sessionStorage.removeItem(boxKey(u)));
+  } catch {}
+}
+
+/** Simpan salinan baru, dipakai kalau jawaban server sudah berisi data terbaru. */
+export function remember(url: string, value: unknown) {
+  try {
+    sessionStorage.setItem(boxKey(url), JSON.stringify(value));
+  } catch {}
+}
+
+export function forgetAll() {
+  try {
+    sessionStorage.clear();
+  } catch {}
+}
+
+/**
+ * Tampilkan salinan terakhir dulu, lalu perbarui dari Google di belakang.
+ * onData dipanggil dengan fresh=false untuk salinan, fresh=true untuk data terbaru.
+ */
+export async function apiQuick<T extends { at: number }>(url: string, onData: (res: T, fresh: boolean) => void, force = false): Promise<void> {
+  const keep = (res: T) => {
+    try {
+      sessionStorage.setItem(boxKey(url), JSON.stringify(res));
+    } catch {}
+  };
+  const isFresh = (res: T) => !force && Date.now() - res.at < FRESH;
+  let copy: T | null = null;
+  try {
+    copy = JSON.parse(sessionStorage.getItem(boxKey(url)) || 'null');
+  } catch {}
+  if (!copy && !force) {
+    copy = await api<T>(`${url}?cepat=1`);
+    keep(copy);
+  }
+  if (copy) {
+    onData(copy, isFresh(copy));
+    if (isFresh(copy)) return;
+  }
+  const res = await api<T>(url);
+  keep(res);
+  onData(res, true);
+}
+
 /** Perkecil gambar di browser sebelum diunggah (maks 1600px, JPEG 82%). */
 export async function compressImage(file: File, max = 1600): Promise<{ data: string; mime: string; name: string }> {
   const bitmap = await createImageBitmap(file);
