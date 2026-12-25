@@ -21,7 +21,7 @@ export function StickyBar({ label, value, children }: { label: string; value: st
 
 export function StickyWa({ href, children = 'Chat WhatsApp' }: { href: string; children?: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 px-4 py-2.5">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="btn-wa shrink-0 px-4 py-2.5">
       {children} <ArrowUpRight className="h-4 w-4" />
     </a>
   );

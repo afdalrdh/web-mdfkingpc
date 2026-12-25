@@ -3,7 +3,7 @@ import type { Article, InvoicePreset, PriceGroup, Product, Service, Settings, Si
 // Konten bawaan. Dipakai saat Google Sheets belum terhubung atau tab-nya masih kosong.
 // Setelah disimpan dari /admin/konten, data di Google Sheets yang dipakai.
 
-const TOKOPEDIA = 'https://www.tokopedia.com/mdfkingpc';
+const TOKOPEDIA = 'https://www.tokopedia.com/madefaking';
 
 export const defaultSettings: Settings = {
   brand: 'MDFKINGPC',
@@ -55,12 +55,12 @@ export const defaultSettings: Settings = {
     },
     {
       active: true,
-      badge: '20%',
-      title: 'Servis akhir pekan lebih hemat',
-      text: 'Potongan biaya perbaikan Sabtu dan Minggu.',
+      badge: 'Gratis',
+      title: 'Jasa bongkar pasang',
+      text: 'Follow Instagram @mdfkingpc, lalu bagikan testimoni servismu di Story.',
       button: 'Ambil promo',
       image: '/img/promo-gamer.webp',
-      message: 'Halo MDFKINGPC, saya ingin pakai promo akhir pekan 20%.',
+      message: 'Halo MDFKINGPC, saya ingin pakai promo gratis bongkar pasang. Saya sudah follow @mdfkingpc dan siap membuat testimoni di Story.',
     },
     {
       active: true,
@@ -506,7 +506,7 @@ export const defaultServices: Service[] = [
     priceUnit: '/ aplikasi',
     image: '/img/g_esport.jpg',
     cardImage: '/img/hero.jpg',
-    summary: 'Game PC, Office, aplikasi kerja, dan Windows.',
+    summary: 'GTA V, FIFA, Office, aplikasi kerja, dan Windows.',
     heroTitle: 'Jasa instal game & aplikasi di Bandung & Cimahi',
     heroText:
       'Jasa install game PC, Microsoft Office, aplikasi kerja, driver, dan Windows. Kami cek dulu apakah spesifikasi laptop atau PC Anda kuat, lalu pasang sampai siap dipakai.',

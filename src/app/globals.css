@@ -119,16 +119,35 @@ html.dark {
     --shine: rgb(255 255 255 / 0.44);
     background: linear-gradient(180deg, var(--b1), var(--b2) 58%, var(--b3));
     box-shadow: 0 0 0 4px var(--tray), inset 0 1.5px 0 var(--shine), inset 0 -2px 3px rgb(0 0 0 / 0.16), 0 14px 22px -10px var(--glow);
-    transition: filter 200ms, transform 200ms var(--ease-brand), box-shadow 200ms;
+    transition: filter 250ms, transform 350ms var(--ease-brand), box-shadow 350ms;
     color: #0a0a0a;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm px-5 py-3 text-body-s font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+    @apply relative inline-flex overflow-hidden items-center justify-center gap-2 whitespace-nowrap rounded-sm px-5 py-3 text-body-s font-semibold disabled:cursor-not-allowed disabled:opacity-50;
     min-height: 2.875rem;
   }
   .btn:hover,
   .raised:hover {
     filter: brightness(1.07);
+  }
+  /* Hover: tombol naik tipis, cahayanya melebar, dan kilau halus lewat sekali. */
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 0.3) 50%, transparent 68%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 4px var(--tray), inset 0 1.5px 0 var(--shine), inset 0 -2px 3px rgb(0 0 0 / 0.16), 0 18px 28px -10px var(--glow);
+    }
+    .btn:hover::after {
+      transform: translateX(110%);
+      transition: transform 750ms var(--ease-brand);
+    }
   }
   .btn:active,
   .raised:active {
@@ -161,6 +180,22 @@ html.dark {
     --glow: rgb(3 172 14 / 0.4);
     color: #fff;
   }
+  /* Hijau WhatsApp dengan logonya: semua tombol yang membuka chat admin. */
+  .btn-wa {
+    @apply btn;
+    --b1: #27c063;
+    --b2: #0f8f47;
+    --b3: #0a7439;
+    --glow: rgb(37 211 102 / 0.35);
+    color: #fff;
+  }
+  .btn-wa::before {
+    content: '';
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    background: url('/brand/whatsapp-putih.webp') center / contain no-repeat;
+  }
   .btn-white,
   .btn-dark {
     @apply btn;
@@ -181,11 +216,11 @@ html.dark {
   }
   /* Pilihan kategori: satu wadah, pilihan aktif terlihat timbul. */
   .seg {
-    @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-ink-200/60 p-1.5;
+    @apply relative inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-ink-200/60 p-1.5;
     scrollbar-width: none;
   }
   .seg > button {
-    @apply shrink-0 rounded-sm px-4 py-2.5 text-body-s font-semibold text-ink-500 transition-colors duration-150 hover:text-ink-950;
+    @apply relative shrink-0 rounded-sm px-4 py-2.5 text-body-s font-semibold text-ink-500 transition-colors duration-150 hover:text-ink-950;
   }
   .seg > [aria-selected='true'],
   .seg > [aria-selected='true']:hover,
@@ -194,6 +229,39 @@ html.dark {
     background: linear-gradient(180deg, #fff, #eceef3 58%, #dde0e8);
     box-shadow: inset 0 1.5px 0 #fff, 0 4px 10px -2px rgb(0 0 0 / 0.3);
     color: #0a0a0a;
+  }
+  .seg-thumb {
+    position: absolute;
+    left: 0;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, #fff, #eceef3 58%, #dde0e8);
+    box-shadow: inset 0 1.5px 0 #fff, 0 4px 10px -2px rgb(0 0 0 / 0.3);
+    transition: transform 450ms var(--ease-brand), width 450ms var(--ease-brand);
+  }
+  .seg.is-ready > [aria-selected='true'],
+  .seg.is-ready > [aria-selected='true']:hover {
+    background: none;
+    box-shadow: none;
+  }
+  .seg-line {
+    @apply relative flex gap-6 overflow-x-auto border-b border-ink-200;
+    scrollbar-width: none;
+  }
+  .seg-line > button {
+    @apply shrink-0 pb-3 text-body-s font-semibold text-ink-500 transition-colors duration-250 hover:text-ink-950;
+  }
+  .seg-line > [aria-selected='true'] {
+    @apply text-ink-950;
+  }
+  .seg-line > .seg-thumb {
+    top: auto;
+    bottom: 0;
+    height: 2px;
+    border-radius: 0;
+    background: #de0a20;
+    box-shadow: none;
   }
   .chip {
     @apply inline-flex items-center gap-2 rounded-full border border-ink-200 bg-ink-0 px-3 py-1.5 text-caption font-medium text-ink-950;
@@ -220,13 +288,13 @@ html.dark {
   }
   .icon-tile {
     @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-sm;
-    @apply raised;
-    color: #d90a20;
+    background: rgb(var(--ink-950) / 0.07);
+    color: #ff4757;
   }
   /* Merah dan biru bergantian supaya tidak ada warna yang mendominasi. */
   .reveal:nth-child(even) .icon-tile,
   .card:nth-child(even) .icon-tile {
-    color: #0a6fd0;
+    color: #3ba9ff;
   }
   .img-zoom img {
     @apply transition-transform duration-450 ease-brand;
@@ -272,6 +340,189 @@ html.dark {
   }
 }
 
+/* Halaman yang sedang dibuka ditandai garis merah di navbar */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #de0a20;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 350ms var(--ease-brand);
+}
+.nav-link.is-on::after {
+  transform: none;
+}
+
+/* Garis tepi putih mengikuti bentuk logo, untuk logo transparan bergaris hitam */
+.logo-edge {
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+}
+
+/* Banner ajakan: perangkat yang dilayani, dipakai sama di semua halaman */
+.cta-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(38% 80% at 66% 100%, rgb(222 10 32 / 0.3), transparent 72%), radial-gradient(36% 80% at 98% 8%, rgb(5 143 247 / 0.26), transparent 72%);
+}
+.cta-art {
+  position: absolute;
+  right: 1%;
+  top: 50%;
+  width: 45%;
+  max-width: 44rem;
+  transform: translateY(-50%);
+}
+.cta-art img {
+  width: 100%;
+  height: auto;
+  animation: cta-float 7s ease-in-out infinite;
+}
+@keyframes cta-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (max-width: 900px) {
+  .cta-art {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    max-width: 24rem;
+    margin: -1.5rem auto 1.5rem;
+    transform: none;
+  }
+}
+
+/* Menu pilihan (Dropdown.tsx) */
+.drop-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 20;
+  min-width: 100%;
+  width: max-content;
+  padding: 0.375rem;
+  border: 1px solid rgb(var(--ink-200));
+  border-radius: 1rem;
+  background: rgb(var(--card));
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  transition: opacity 180ms, transform 250ms var(--ease-brand), visibility 180ms;
+}
+.drop-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+/* Skeleton: tampil di tempat foto, peta, atau daftar yang masih dimuat */
+.skel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgb(128 128 128 / 0.14);
+  transition: opacity 400ms, visibility 400ms;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.12) 50%, transparent 70%);
+  animation: skel 1.4s ease-in-out infinite;
+}
+.skel.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+.skel.is-done::after {
+  animation: none;
+}
+@keyframes skel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Isi baru setelah kategori diganti */
+.pop {
+  animation: pop 500ms var(--ease-brand) backwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Pembuka ----------
+   Tampil sekali per kunjungan (lihat Intro.tsx). Murni CSS, jadi tetap hilang sendiri walau JavaScript gagal dimuat. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  background: #0a0a0a;
+  animation: intro-out 400ms var(--ease-brand) 800ms forwards;
+}
+.intro img {
+  width: 5.5rem;
+  height: auto;
+  animation: intro-logo 500ms var(--ease-brand) backwards;
+}
+.intro i {
+  width: 8.5rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.12);
+}
+.intro i::after {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #058ff7, #de0a20);
+  transform-origin: left;
+  animation: intro-bar 750ms cubic-bezier(0.6, 0, 0.2, 1) 50ms backwards;
+}
+html[data-intro='off'] .intro {
+  display: none;
+}
+@keyframes intro-logo {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+@keyframes intro-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Animasi tipis: fade + naik 16px. Elemen yang sudah terlihat saat halaman dibuka muncul bersamaan;
    sisanya muncul saat di-scroll. */
 .reveal {
@@ -314,6 +565,9 @@ html.dark {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+  .intro {
+    display: none;
   }
 }
 

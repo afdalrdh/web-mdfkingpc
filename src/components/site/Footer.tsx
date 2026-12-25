@@ -21,7 +21,7 @@ export function Footer({ settings, services }: { settings: Settings; services: S
         { label: 'Cara Pesan', href: '/cara-pesan' },
         { label: 'Artikel', href: '/artikel' },
         { label: 'Tentang Kami', href: '/tentang' },
-        { label: 'Kontak & Lokasi', href: '/kontak' },
+        { label: 'Lokasi Workshop', href: '/tentang#lokasi' },
       ],
     },
     {
@@ -30,7 +30,7 @@ export function Footer({ settings, services }: { settings: Settings; services: S
         { label: settings.whatsappDisplay, href: waLink(settings.whatsapp) },
         { label: `@${settings.instagram}`, href: `https://instagram.com/${settings.instagram}` },
         { label: settings.email, href: `mailto:${settings.email}` },
-        { label: 'Toko Tokopedia', href: settings.tokopediaUrl },
+        { label: 'Tokopedia', href: settings.tokopediaUrl },
       ],
     },
   ];

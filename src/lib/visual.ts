@@ -10,7 +10,7 @@ const SERVICE_CUTOUT: Record<string, string> = {
   '/img/f_ctrl.jpg': cut('joystick'),
   '/img/c_laptop.jpg': cut('laptop'),
   '/img/g_pc.jpg': cut('pc'),
-  '/img/g_esport.jpg': cut('instal'),
+  '/img/g_esport.jpg': cut('instal-game'),
 };
 
 const PHOTO_CUTOUT: Record<string, string> = {

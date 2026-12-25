@@ -1,38 +1,26 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import type { Promo } from '@/content/types';
 import { cx, waLink } from '@/lib/format';
 
-const DELAY = 5500;
+/** Lama tiap slide. Umumnya 5-7 detik: cukup untuk membaca judul, keterangan, dan tombol. */
+const SECONDS = 6;
 
-/** Banner foto di beranda. Berganti otomatis, berhenti saat disorot atau setelah penanda diklik. */
+/** Banner foto di beranda. Garis di pojok terisi pelan; begitu penuh, slide berganti. */
 export function HeroPromo({ promos, whatsapp }: { promos: Promo[]; whatsapp: string }) {
   const [i, setI] = useState(0);
-  const [hover, setHover] = useState(false);
-  const [manual, setManual] = useState(false);
+  const [paused, setPaused] = useState(false);
   const n = promos.length;
-  const paused = hover || manual || n < 2;
-  const next = useCallback(() => setI((v) => (v + 1) % n), [n]);
-
-  useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setTimeout(next, DELAY);
-    return () => clearTimeout(t);
-  }, [i, paused, next]);
 
   return (
     <div
-      className="hm-promo fixed-palette"
+      className="hm-hero fixed-palette"
       role="group"
       aria-roledescription="carousel"
       aria-label="Promo"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
     >
       {promos.map((p, k) => (
         <div key={p.title + k} className={cx('hm-slide', k === i && 'is-on')} aria-hidden={k !== i}>
@@ -50,21 +38,17 @@ export function HeroPromo({ promos, whatsapp }: { promos: Promo[]; whatsapp: str
         </div>
       ))}
       {n > 1 && (
-        <div className="hm-dots">
+        <div className={cx('hm-dots', paused && 'is-paused')}>
           {promos.map((p, k) => (
-            <button
-              key={k}
-              type="button"
-              aria-label={`Slide ${k + 1}: ${p.title}`}
-              aria-current={k === i}
-              onClick={() => {
-                setManual(true);
-                setI(k);
-              }}
-            >
-              <span className={cx(k === i && 'is-on', paused && 'is-still')} />
+            <button key={k} type="button" aria-label={`Slide ${k + 1}: ${p.title}`} aria-current={k === i} onClick={() => setI(k)}>
+              <span className={cx(k < i && 'is-done')}>
+                {k === i && <i style={{ animationDuration: `${SECONDS}s` }} onAnimationEnd={() => setI((v) => (v + 1) % n)} />}
+              </span>
             </button>
           ))}
+          <button type="button" className="hm-pause" onClick={() => setPaused((v) => !v)} aria-label={paused ? 'Putar slide' : 'Jeda slide'}>
+            {paused ? <Play className="h-3.5 w-3.5 fill-current" aria-hidden /> : <Pause className="h-3.5 w-3.5 fill-current" aria-hidden />}
+          </button>
         </div>
       )}
     </div>

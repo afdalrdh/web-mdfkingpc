@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { PriceGroup } from '@/content/types';
 import { cx } from '@/lib/format';
+import { Segmented } from './Segmented';
 
 export function PriceTable({ g }: { g: PriceGroup }) {
   return (
@@ -39,20 +40,8 @@ export function PriceTabs({ groups }: { groups: PriceGroup[] }) {
   if (!g) return null;
   return (
     <div>
-      <div role="tablist" aria-label="Kategori harga" className="seg">
-        {groups.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            type="button"
-            aria-selected={x.id === g.id}
-            onClick={() => setActive(x.id)}
-          >
-            {x.tab}
-          </button>
-        ))}
-      </div>
-      <div className="mt-6" role="tabpanel">
+      <Segmented label="Kategori harga" items={groups.map((x) => ({ id: x.id, label: x.tab }))} value={g.id} onChange={setActive} />
+      <div key={g.id} className="pop mt-6" role="tabpanel">
         <PriceTable g={g} />
         {g.note && <p className="mt-3 text-caption text-ink-500">{g.note}</p>}
       </div>

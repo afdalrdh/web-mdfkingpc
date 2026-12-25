@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { getContent } from '@/lib/content';
 import { breadcrumbLd, pageMeta } from '@/lib/seo';
 import { JsonLd, PageHero } from '@/components/site/ui';
-import { ShopGrid } from '@/components/site/ShopGrid';
+import { ShopGrid, ShopView } from '@/components/site/ShopGrid';
 import { CtaBand } from '@/components/site/sections';
 
 export const revalidate = 300;
@@ -26,7 +26,7 @@ export default async function TokoPage() {
        />
       <section className="py-12 md:py-16">
         <div className="container">
-          <Suspense fallback={null}>
+          <Suspense fallback={<ShopView products={products} />}>
             <ShopGrid products={products} />
           </Suspense>
         </div>

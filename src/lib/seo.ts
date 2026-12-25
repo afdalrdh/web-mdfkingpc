@@ -52,7 +52,12 @@ export function pageMeta({ title, description, path, share = 'beranda' }: { titl
 }
 
 /** Produk siap masuk Google hanya kalau punya link Tokopedia sendiri. Tanpa itu harga dan stoknya belum bisa dibeli langsung. */
-export const productReady = (p: Product, s: Settings) => Boolean(p.tokopediaUrl) && p.tokopediaUrl.replace(/\/$/, '') !== s.tokopediaUrl.replace(/\/$/, '');
+export function productReady(p: Product, s: Settings): boolean {
+  const url = (p.tokopediaUrl || '').trim().replace(/\/$/, '');
+  if (!url || url === s.tokopediaUrl.replace(/\/$/, '')) return false;
+  // tokopedia.com/namatoko adalah halaman toko; produk selalu punya satu bagian lagi di belakangnya.
+  return !/^https?:\/\/(www\.)?tokopedia\.com\/[^/?#]+$/i.test(url);
+}
 
 /** Deskripsi produk: ringkasan, lalu harga dan cara beli selama masih muat di Google. */
 export function productDescription(p: Product): string {
@@ -106,7 +111,7 @@ export function localBusinessLd(s: Settings) {
           '@id': `${SITE_URL}/#lokasi-${i + 1}`,
           name: `MDFKINGPC ${l.name}`,
           parentOrganization: { '@id': ORG_ID },
-          url: `${SITE_URL}/kontak`,
+          url: `${SITE_URL}/tentang`,
           image: card('beranda').url,
           telephone: `+${s.whatsapp}`,
           email: s.email,

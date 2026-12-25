@@ -17,6 +17,7 @@ const nextConfig = {
     return [
       // Alamat bawaan Vercel dialihkan ke domain utama supaya Google hanya mengenal satu alamat.
       { source: '/:path*', has: [{ type: 'host', value: 'web-mdfkingpc.vercel.app' }], destination: 'https://www.mdfkingpc.store/:path*', permanent: true },
+      { source: '/kontak', destination: '/tentang#lokasi', permanent: true },
       { source: '/blog', destination: '/artikel', permanent: true },
       { source: '/blog/:slug*', destination: '/artikel', permanent: true },
       { source: '/tentang-kami', destination: '/tentang', permanent: true },

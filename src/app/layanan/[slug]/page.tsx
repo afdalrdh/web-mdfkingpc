@@ -99,7 +99,7 @@ export default async function ServiceDetail({ params }: { params: { slug: string
               </div>
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa">
                 Konsultasi via WhatsApp <ArrowUpRight className="h-4 w-4" />
               </a>
               <a href="#harga" className="btn-outline">

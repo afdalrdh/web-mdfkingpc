@@ -164,11 +164,11 @@ export const SECTIONS: SectionDef[] = [
     key: 'settings',
     label: 'Kontak & lokasi',
     desc: 'WhatsApp, Instagram, alamat, dan jam buka.',
-    where: 'Semua halaman dan halaman Kontak',
+    where: 'Semua halaman dan halaman Tentang Kami',
     menu: 'Beranda & info',
     icon: Contact,
     single: true,
-    previewPath: () => '/kontak',
+    previewPath: () => '/tentang#lokasi',
     groups: [
       {
         title: 'Kontak',
@@ -268,7 +268,7 @@ export const SECTIONS: SectionDef[] = [
           { key: 'stock', label: 'Stok', type: 'select', options: ['Ready stock', 'Pre-order', 'Habis'], half: true },
           { key: 'price', label: 'Harga', type: 'number', half: true },
           { key: 'priceStrike', label: 'Harga sebelum diskon', type: 'number', half: true, help: 'Tampil dicoret. Isi 0 kalau tidak ada diskon.' },
-          { key: 'tokopediaUrl', label: 'Link Tokopedia', type: 'text', placeholder: 'https://www.tokopedia.com/mdfkingpc/...', help: 'Buka produknya di Tokopedia, salin link, tempel di sini. Kalau kosong, tombol beli membuka halaman toko dan produk ini belum didaftarkan ke Google.' },
+          { key: 'tokopediaUrl', label: 'Link Tokopedia', type: 'text', placeholder: 'https://www.tokopedia.com/madefaking/...', help: 'Buka produknya di Tokopedia, salin link, tempel di sini. Kalau kosong, tombol beli membuka halaman toko dan produk ini belum didaftarkan ke Google.' },
           { key: 'featured', label: 'Tampilkan di beranda', type: 'bool' },
         ],
       },

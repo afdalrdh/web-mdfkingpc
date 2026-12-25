@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Gift, GraduationCap, Percent, Users } from 'lucide-react';
+import { Gift, GraduationCap, Users } from 'lucide-react';
 import { getContent } from '@/lib/content';
 import { breadcrumbLd, pageMeta } from '@/lib/seo';
 import { JsonLd, PageHero } from '@/components/site/ui';
@@ -18,8 +18,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 const PROMOS = [
-  { icon: Gift, title: 'Gratis bongkar pasang', text: 'Unggah testimoni di Instagram Story dan tandai @mdfkingpc.' },
-  { icon: Percent, title: 'Diskon akhir pekan 20%', text: 'Berlaku untuk pemesanan di hari Sabtu dan Minggu.' },
+  { icon: Gift, title: 'Gratis bongkar pasang', text: 'Follow Instagram @mdfkingpc, lalu bagikan testimoni di Story dan tandai kami.' },
   { icon: GraduationCap, title: 'Mahasiswa 30%', text: 'Potongan servis laptop dengan kartu mahasiswa aktif.' },
   { icon: Users, title: 'Cashback referral Rp20.000', text: 'Ajak teman servis dan dapatkan cashback.' },
 ];
@@ -61,7 +60,7 @@ export default async function HargaPage() {
       <section className="bg-ink-50 py-16 md:py-22">
         <div className="container">
           <h2 className="font-heading text-h2-sm md:text-h2">Promo yang sedang berjalan</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
             {PROMOS.map((p, i) => (
               <Reveal key={p.title} delay={i * 60} className="card p-6">
                 <span className="icon-tile">

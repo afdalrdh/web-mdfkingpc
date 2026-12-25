@@ -13,6 +13,7 @@ import { Previews } from '@/components/admin/Previews';
 import { defaultContent } from '@/content/defaults';
 import type { CollectionKey, SiteContent } from '@/content/types';
 import { cx, slugify } from '@/lib/format';
+import { productReady } from '@/lib/seo';
 
 type Drafts = Partial<Record<CollectionKey, any>>;
 interface Toast {
@@ -237,8 +238,7 @@ function Konten() {
     if (!content) return [];
     const products: any[] = drafts.products ?? content.products;
     const services: any[] = drafts.services ?? content.services;
-    const shop = (drafts.settings ?? content.settings).tokopediaUrl;
-    const noLink = products.filter((p) => !p.tokopediaUrl || p.tokopediaUrl === shop).length;
+    const noLink = products.filter((p) => !productReady(p, drafts.settings ?? content.settings)).length;
     const noPhoto = products.filter((p) => !p.images?.[0]).length;
     const noMeta = services.filter((s) => !s.metaDescription || !s.metaTitle).length;
     return [
@@ -280,8 +280,12 @@ function Konten() {
       )}
       {!content ? (
         !loadErr && (
-          <div className="flex justify-center py-24 text-ink-500" role="status" aria-label="Memuat konten">
-            <Loader2 className="h-6 w-6 animate-spin" />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Memuat konten">
+            {Array.from({ length: 9 }, (_, k) => (
+              <div key={k} className="relative h-24 overflow-hidden rounded-md">
+                <span className="skel" />
+              </div>
+            ))}
           </div>
         )
       ) : !section ? (

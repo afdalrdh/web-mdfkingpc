@@ -1,7 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Package, Wrench } from 'lucide-react';
+import { BatteryFull, Check, CheckCheck, ChevronLeft, Mic, Package, Phone, Play, Wifi, Wrench } from 'lucide-react';
 import { cx } from '@/lib/format';
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -35,7 +36,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export function RestOffscreen() {
   useEffect(() => {
     const io = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)));
-    document.querySelectorAll('.hm-marquee, .hm-say, .hm-pick, .hm-route').forEach((n) => io.observe(n));
+    document.querySelectorAll('.hm-hero, .hm-marquee, .hm-rows, .hm-say, .hm-pick, .hm-route').forEach((n) => io.observe(n));
     return () => io.disconnect();
   }, []);
   return null;
@@ -127,36 +128,115 @@ export function PickupRoute({ children }: { children: ReactNode }) {
   );
 }
 
-const CHAT = [
-  { me: true, text: 'Kak, mouse saya suka klik dua kali sendiri.' },
-  { me: false, text: 'Itu biasanya dari switch. Boleh kirim videonya?' },
-  { me: true, text: 'Ini ya. Kira-kira berapa?' },
-  { me: false, text: 'Perbaikan satu tombol Rp65.000 sampai Rp100.000. Mau dijemput atau datang ke workshop?' },
+interface Bubble {
+  guest: boolean;
+  text: string;
+  time: string;
+  video?: boolean;
+}
+const CHAT: Bubble[] = [
+  { guest: true, text: 'Kak, mouse saya suka klik dua kali sendiri.', time: '10.12' },
+  { guest: false, text: 'Itu biasanya dari switch. Boleh kirim videonya?', time: '10.13' },
+  { guest: true, text: 'Ini ya. Kira-kira berapa?', time: '10.15', video: true },
+  { guest: false, text: 'Perbaikan satu tombol Rp65.000 sampai Rp100.000. Mau dijemput atau datang ke workshop?', time: '10.16' },
 ];
 
+/** Contoh chat di layar HP. Pesan muncul satu per satu, dan admin terlihat mengetik sebelum membalas. */
 export function ChatDemo() {
   const el = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [shown, setShown] = useState(0);
+  const [typing, setTyping] = useState(false);
+
   useEffect(() => {
     const n = el.current;
     if (!n) return;
-    const io = new IntersectionObserver((e) => {
-      if (e[0].isIntersecting) {
-        setOn(true);
+    if (calm()) {
+      setShown(CHAT.length);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (e) => {
+        if (!e[0].isIntersecting) return;
+        setStarted(true);
         io.disconnect();
-      }
-    }, { threshold: 0.35 });
+      },
+      { threshold: 0.3 },
+    );
     io.observe(n);
     return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!started || shown >= CHAT.length) return;
+    const guest = CHAT[shown].guest;
+    const a = guest ? undefined : setTimeout(() => setTyping(true), 500);
+    const b = setTimeout(
+      () => {
+        setTyping(false);
+        setShown((v) => v + 1);
+      },
+      guest ? (shown ? 1300 : 300) : 1900,
+    );
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [started, shown]);
+
   return (
-    <div ref={el} className={cx('hm-chat', on && 'is-on')}>
-      <p className="text-caption text-ink-500">Contoh percakapan</p>
-      {CHAT.map((c, i) => (
-        <p key={i} className={c.me ? 'hm-me' : 'hm-ad'} style={{ transitionDelay: `${300 + i * 900}ms` }}>
-          {c.text}
-        </p>
-      ))}
+    <div ref={el} className="hm-phone" role="img" aria-label={`Contoh percakapan. ${CHAT.map((c) => `${c.guest ? 'Pelanggan' : 'Admin'}: ${c.text}`).join(' ')}`}>
+      <div className="hm-screen" aria-hidden>
+        <div className="hm-status">
+          <span>10.16</span>
+          <b />
+          <span>
+            <Wifi className="h-3.5 w-3.5" />
+            <BatteryFull className="h-4 w-4" />
+          </span>
+        </div>
+        <div className="hm-contact">
+          <ChevronLeft className="h-5 w-5" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-192.png" alt="" width={36} height={36} loading="lazy" />
+          <p>
+            MDFKINGPC
+            <small>{typing ? 'sedang mengetik...' : 'online'}</small>
+          </p>
+          <Phone className="h-4 w-4" />
+        </div>
+        <div className="hm-chat">
+          {CHAT.slice(0, shown).map((c, i) => (
+            <div key={i} className={cx('hm-bub', c.guest ? 'is-guest' : 'is-shop')}>
+              {c.video && (
+                <div className="hm-video">
+                  <Image src="/img/cut/mouse.webp" alt="" fill sizes="190px" className="object-contain p-2" />
+                  <span>
+                    <Play className="h-4 w-4 fill-current" />
+                  </span>
+                </div>
+              )}
+              {c.text}
+              <time>
+                {c.time} {c.guest && <CheckCheck />}
+              </time>
+            </div>
+          ))}
+          {typing && (
+            <div className="hm-bub is-shop hm-typing">
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+        </div>
+        <div className="hm-input">
+          <p>Ketik pesan</p>
+          <span>
+            <Mic className="h-4 w-4" />
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

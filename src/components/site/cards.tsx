@@ -1,9 +1,9 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Article, Product, Service } from '@/content/types';
 import { formatDate, rupiah } from '@/lib/format';
 import { productTint, productVisual, serviceCutout, servicePrice } from '@/lib/visual';
+import { SmartImage } from './SmartImage';
 import { Visual } from './Visual';
 
 /** Kartu produk: foto, nama, harga. Status stok hanya tampil jika bukan "Ready stock". */
@@ -20,7 +20,7 @@ export function ProductCard({ p, priority }: { p: Product; priority?: boolean })
         />
         {p.stock !== 'Ready stock' && <span className="absolute left-3 top-3 rounded-full bg-[#0a0a0a] px-3 py-1 text-caption font-semibold text-white">{p.stock}</span>}
         <span
-          className="raised absolute bottom-4 right-4 hidden h-11 w-11 translate-y-3 items-center justify-center rounded-sm opacity-0 transition-[opacity,transform] duration-250 ease-brand group-hover:translate-y-0 group-hover:opacity-100 md:flex"
+          className="absolute bottom-5 right-5 hidden -translate-x-2 text-[#0a0a0a] opacity-0 transition-[opacity,transform] duration-250 ease-brand group-hover:translate-x-0 group-hover:opacity-100 md:flex"
           aria-hidden
         >
           <ArrowRight className="h-5 w-5" />
@@ -50,9 +50,7 @@ export function ServiceCard({ s, index = 0 }: { s: Service; index?: number }) {
         <p className="mt-2 flex-1 text-body-s text-ink-500">{s.summary}</p>
         <div className="mt-6 flex items-center justify-between">
           <p className="text-body-s font-semibold">{servicePrice(s)}</p>
-          <span className="raised flex h-10 w-10 items-center justify-center rounded-sm" aria-hidden>
-            <ArrowRight className="h-4 w-4" />
-          </span>
+          <ArrowRight className="h-5 w-5 text-ink-500 transition-[transform,color] duration-250 ease-brand group-hover:translate-x-1 group-hover:text-ink-950" aria-hidden />
         </div>
       </div>
     </Link>
@@ -78,7 +76,7 @@ export function ArticleCard({ a }: { a: Article }) {
   return (
     <Link href={`/artikel/${a.slug}`} className="group block">
       <div className="img-zoom relative aspect-video overflow-hidden rounded-[1.375rem] bg-ink-100">
-        <Image src={a.image} alt={a.title} fill sizes="(min-width:1024px) 29vw, 100vw" className="object-cover" />
+        <SmartImage src={a.image} alt={a.title} fill sizes="(min-width:1024px) 29vw, 100vw" className="object-cover" />
       </div>
       <p className="mt-4 text-caption text-ink-500">
         {a.category} · <time dateTime={a.date}>{formatDate(a.date)}</time>

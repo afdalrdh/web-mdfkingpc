@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { Product } from '@/content/types';
 import { cx } from '@/lib/format';
+import { Segmented } from './Segmented';
 
 export function ProductTabs({ p }: { p: Product }) {
   const tabs = [
@@ -14,22 +15,9 @@ export function ProductTabs({ p }: { p: Product }) {
   const [tab, setTab] = useState(tabs[0].id);
   return (
     <div>
-      <div role="tablist" className="flex gap-6 border-b border-ink-200">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={cx('-mb-px border-b-2 pb-3 text-body-s transition-colors duration-250', tab === t.id ? 'border-red-500 font-semibold text-ink-950' : 'border-transparent text-ink-500 hover:text-ink-950')}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Segmented line label="Informasi produk" items={tabs} value={tab} onChange={setTab} />
       <div className="mt-8 grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div key={tab} className="pop lg:col-span-7">
           {tab === 'spek' && (
             <dl className="overflow-hidden rounded-md border border-ink-200 bg-ink-0">
               {p.specs.map((s, i) => (

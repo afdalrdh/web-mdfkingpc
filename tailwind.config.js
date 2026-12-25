@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 // Design system MDFKINGPC — sumber: Figma "OPSI D v4 – Landing Sora".
 // Aturan warna: netral dominan. Merah untuk aksi utama, biru sebagai aksen pendamping. Kuning hanya untuk angka promo & bintang.
-// Mode default: gelap (bg #0A0A0A, sama dengan konten Instagram). Mode terang tersedia lewat tombol di header.
+// Website selalu gelap (bg #0A0A0A, sama dengan konten Instagram). Palet terang hanya dipakai halaman admin dan cetak invoice.
 // Ukuran memakai rem: seluruh skala ikut membesar di layar 2K/4K (lihat globals.css).
 module.exports = {
   corePlugins: { container: false },

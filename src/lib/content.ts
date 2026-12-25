@@ -18,12 +18,17 @@ async function loadFromSheets(): Promise<Partial<SiteContent>> {
 
 const cached = unstable_cache(loadFromSheets, ['cms-content-v1'], { revalidate: 300, tags: [CMS_TAG] });
 
+// Alamat toko lama yang mungkin masih tersimpan di Google Sheets, diganti ke toko yang benar.
+const OLD_SHOP = /^https?:\/\/(www\.)?tokopedia\.com\/mdfkingpc\/?$/i;
+const fixShop = (url: string) => (OLD_SHOP.test(url || '') ? defaultContent.settings.tokopediaUrl : url);
+
 export function mergeContent(remote: Partial<SiteContent>): SiteContent {
+  const settings = { ...defaultContent.settings, ...(remote.settings || {}) };
   return {
-    settings: { ...defaultContent.settings, ...(remote.settings || {}) },
+    settings: { ...settings, tokopediaUrl: fixShop(settings.tokopediaUrl) },
     services: remote.services?.length ? remote.services : defaultContent.services,
     prices: remote.prices?.length ? remote.prices : defaultContent.prices,
-    products: remote.products?.length ? remote.products : defaultContent.products,
+    products: (remote.products?.length ? remote.products : defaultContent.products).map((p) => ({ ...p, tokopediaUrl: fixShop(p.tokopediaUrl) })),
     articles: remote.articles?.length ? remote.articles : defaultContent.articles,
     presets: remote.presets?.length ? remote.presets : defaultContent.presets,
   };

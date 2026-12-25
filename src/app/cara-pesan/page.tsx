@@ -58,7 +58,7 @@ export default async function CaraPesanPage() {
         <div className="container">
           <OrderSteps />
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href={waLink(settings.whatsapp, 'Halo MDFKINGPC, saya ingin memesan servis.')} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <a href={waLink(settings.whatsapp, 'Halo MDFKINGPC, saya ingin memesan servis.')} target="_blank" rel="noopener noreferrer" className="btn-wa">
               Mulai via WhatsApp <ArrowUpRight className="h-4 w-4" />
             </a>
             <a href={settings.orderFormUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">

@@ -10,8 +10,10 @@ import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from '@/lib/seo';
 import { serviceCutout, servicePrice } from '@/lib/visual';
 import { HeroPromo } from '@/components/home/HeroPromo';
 import { ServicePicker } from '@/components/home/ServicePicker';
+import { Testimonials } from '@/components/home/Testimonials';
 import { ProductStrip } from '@/components/home/ProductStrip';
 import { ChatDemo, LitHeading, Parallax, PickupRoute, RestOffscreen } from '@/components/home/Motion';
+import { Brand } from '@/components/site/Brand';
 import { PcbCorner } from '@/components/site/Pcb';
 import { Reveal } from '@/components/site/Reveal';
 import { ContactDock } from '@/components/site/sections';
@@ -19,6 +21,8 @@ import { ContactDock } from '@/components/site/sections';
 export const revalidate = 300;
 
 export const metadata: Metadata = { ...pageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' }), title: { absolute: HOME_TITLE } };
+
+const STARS = [0, 1, 2, 3, 4].map((k) => <Star key={k} className="h-5 w-5" fill="currentColor" strokeWidth={0} />);
 
 export default async function HomePage() {
   const { settings, services, products } = await getContent();
@@ -149,57 +153,48 @@ export default async function HomePage() {
       {/* TESTIMONI */}
       <section id="ulasan" className="pt-10 md:pt-14">
         <div className="container">
-          <Reveal className="mb-8 flex flex-wrap items-center justify-between gap-5">
-            <h2 className="font-heading text-h2-sm md:text-h1">Kata pelanggan</h2>
+          <h2 className="mb-8 font-heading text-h2-sm md:text-h1">Kata pelanggan</h2>
+          <Reveal className="hm-rate">
+            <div className="flex items-center gap-5">
+              <Brand name="tokopedia" onDark className="h-[4.5rem] w-16 md:h-24 md:w-[5.25rem]" />
+              <div>
+                <p className="text-body-s font-semibold text-ink-500">Rating toko di Tokopedia</p>
+                <p className="mt-1 flex items-center gap-3">
+                  <span className="hm-score">{settings.ratingValue}</span>
+                  <span>
+                    <span className="hm-stars" role="img" aria-label={`${settings.ratingValue} dari 5 bintang`}>
+                      {STARS}
+                    </span>
+                    <span className="mt-1 block text-caption text-ink-500">{settings.ratingCount.toLocaleString('id-ID')} rating</span>
+                  </span>
+                </p>
+              </div>
+            </div>
+            <ul className="hm-bars">
+              {stars.map((n, i) => (
+                <li key={i}>
+                  <span>
+                    <span className="sr-only">Bintang </span>
+                    {5 - i}
+                  </span>
+                  <i style={{ ['--v' as string]: `${(n / starTotal) * 100}%` }} />
+                  <span>{n}</span>
+                </li>
+              ))}
+            </ul>
             <a href={`${settings.tokopediaUrl.replace(/\/$/, '')}/review`} target="_blank" rel="noopener noreferrer" className="btn-tokped">
-              Semua ulasan di Tokopedia <ArrowUpRight className="h-4 w-4" aria-hidden />
+              Baca semua ulasan <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
           </Reveal>
-          <div className="hm-reviews">
-            <Reveal className="hm-review is-score">
-              <p>
-                <span className="hm-score">{settings.ratingValue}</span>
-                <span className="ml-2.5 text-h4 font-semibold text-[#5c5c5c]">dari 5</span>
-              </p>
-              <p className="mb-6 mt-2 text-body-s text-[#4a4a4a]">
-                {settings.ratingCount.toLocaleString('id-ID')} rating dan {settings.reviewCount.toLocaleString('id-ID')} ulasan di Tokopedia. {settings.soldCount.toLocaleString('id-ID')} produk terjual.
-              </p>
-              <ul className="hm-bars">
-                {stars.map((n, i) => (
-                  <li key={i}>
-                    <span>
-                      <span className="sr-only">Bintang </span>
-                      {5 - i}
-                    </span>
-                    <i style={{ ['--v' as string]: `${(n / starTotal) * 100}%` }} />
-                    <span>{n}</span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-            {settings.testimonials.slice(0, 2).map((t, i) => (
-              <Reveal key={t.name + i} delay={(i + 1) * 100}>
-                <figure className="hm-review">
-                  <div className="hm-stars" role="img" aria-label="5 dari 5 bintang">
-                    {[0, 1, 2, 3, 4].map((k) => (
-                      <Star key={k} className="h-5 w-5" fill="currentColor" strokeWidth={0} />
-                    ))}
-                  </div>
-                  <blockquote>“{t.quote}”</blockquote>
-                  <figcaption>
-                    <span className={cx('hm-init', i % 2 === 1 && 'is-red')} aria-hidden>
-                      {t.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span>
-                      <span className="block font-bold">{t.name}</span>
-                      <span className="block text-body-s text-ink-500">{t.service}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
         </div>
+        <Testimonials
+          quotes={settings.testimonials}
+          facts={[
+            { value: settings.soldCount.toLocaleString('id-ID'), label: 'produk terjual di Tokopedia' },
+            { value: `${stars[0]} dari ${starTotal}`, label: 'pembeli memberi bintang 5' },
+            { value: settings.reviewCount.toLocaleString('id-ID'), label: 'ulasan tertulis di Tokopedia' },
+          ]}
+        />
       </section>
 
       {/* AJAKAN */}

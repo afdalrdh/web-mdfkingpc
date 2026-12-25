@@ -71,7 +71,7 @@ export default async function ArticleDetail({ params }: { params: { slug: string
               <div className="card p-6">
                 <h2 className="font-title text-h3">Perlu bantuan?</h2>
                 <p className="mt-2 text-body-s text-ink-500">Kirim foto atau video kendala, admin akan membantu memperkirakan biaya.</p>
-                <a href={waLink(settings.whatsapp, `Halo MDFKINGPC, saya membaca artikel "${a.title}" dan ingin konsultasi.`)} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 w-full">
+                <a href={waLink(settings.whatsapp, `Halo MDFKINGPC, saya membaca artikel "${a.title}" dan ingin konsultasi.`)} target="_blank" rel="noopener noreferrer" className="btn-wa mt-5 w-full">
                   Konsultasi gratis <ArrowUpRight className="h-4 w-4" />
                 </a>
               </div>

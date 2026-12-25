@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronDown, Instagram, Mail, MapPin, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MapPin, Menu, X } from 'lucide-react';
+import { Brand } from './Brand';
 import { Logo } from './Logo';
-import { ThemeToggle } from './Theme';
 import { Visual } from './Visual';
 import { cx, waLink } from '@/lib/format';
 
@@ -21,11 +21,8 @@ const LINKS = [
   { href: '/toko', label: 'Produk' },
   { href: '/harga', label: 'Harga' },
   { href: '/cara-pesan', label: 'Cara Pesan' },
-];
-const MORE = [
   { href: '/artikel', label: 'Artikel' },
-  { href: '/tentang', label: 'Tentang' },
-  { href: '/kontak', label: 'Kontak & lokasi' },
+  { href: '/tentang', label: 'Tentang Kami' },
 ];
 
 export function Header({ services, whatsapp, instagram, email, locations }: Props) {
@@ -63,7 +60,7 @@ export function Header({ services, whatsapp, instagram, email, locations }: Prop
   }, [open]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
-  const linkCls = (on: boolean) => cx('text-body-s font-semibold transition-colors duration-150 hover:text-ink-950', on ? 'text-ink-950' : 'text-ink-500');
+  const linkCls = (on: boolean) => cx('nav-link text-body-s font-semibold transition-colors duration-150 hover:text-ink-950', on ? 'is-on text-ink-950' : 'text-ink-500');
   const wa = waLink(whatsapp, 'Halo MDFKINGPC, saya ingin konsultasi servis.');
 
   return (
@@ -75,7 +72,7 @@ export function Header({ services, whatsapp, instagram, email, locations }: Prop
       {/* Tiga kolom: logo, menu tepat di tengah, tombol */}
       <div className="container flex h-16 items-center justify-between md:h-18 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Logo />
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-9 lg:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9">
           <div className="flex items-center" onMouseEnter={() => setMenu(true)}>
             <Link href="/layanan" onClick={() => setMenu(false)} className={cx(linkCls(isActive('/layanan') || menu), 'py-6')} aria-current={isActive('/layanan') ? 'page' : undefined}>
               Servis
@@ -98,8 +95,7 @@ export function Header({ services, whatsapp, instagram, email, locations }: Prop
           ))}
         </nav>
         <div className="flex items-center gap-4 justify-self-end" onMouseEnter={() => setMenu(false)}>
-          <ThemeToggle className="hidden sm:flex" />
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary px-4 py-2.5 sm:px-5">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-wa px-4 py-2.5 sm:px-5">
             <span className="sm:hidden">Chat</span>
             <span className="hidden sm:inline">Chat WhatsApp</span> <ArrowUpRight className="hidden h-4 w-4 sm:block" aria-hidden />
           </a>
@@ -165,7 +161,7 @@ export function Header({ services, whatsapp, instagram, email, locations }: Prop
             ))}
           </ul>
           <ul className="mt-5 divide-y divide-ink-200 border-y border-ink-200">
-            {[{ href: '/layanan', label: 'Semua servis' }, ...LINKS, ...MORE].map((n) => (
+            {[{ href: '/layanan', label: 'Semua servis' }, ...LINKS].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} onClick={() => setOpen(false)} className={cx('flex items-center justify-between py-3.5 font-semibold', isActive(n.href) ? 'text-red-500' : 'text-ink-950')}>
                   {n.label} <ArrowRight className="h-4 w-4 text-ink-400" aria-hidden />
@@ -181,13 +177,12 @@ export function Header({ services, whatsapp, instagram, email, locations }: Prop
                 </a>
               ))}
               <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                <Instagram className="h-4 w-4" /> @{instagram}
+                <Brand name="instagram" className="h-4 w-4" /> @{instagram}
               </a>
               <a href={`mailto:${email}`} className="flex items-center gap-2">
                 <Mail className="h-4 w-4" /> {email}
               </a>
             </div>
-            <ThemeToggle />
           </div>
         </nav>
       </div>
