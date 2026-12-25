@@ -14,6 +14,7 @@ import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
 import { SiteShell } from '@/components/site/SiteShell';
 import { JsonLd } from '@/components/site/ui';
+import { Tracking } from '@/components/site/Tracking';
 import { SiteTheme } from '@/components/site/Theme';
 
 const sora = localFont({ src: './fonts/sora-600.woff2', weight: '600', variable: '--font-sora', display: 'swap' });
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </SiteShell>
         </SiteTheme>
         <JsonLd data={localBusinessLd(settings)} />
+        <Tracking />
       </body>
     </html>
   );
