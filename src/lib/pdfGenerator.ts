@@ -37,7 +37,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<Buffer> {
         .fillColor('#64748B')
         .text('Made For KING PC - Servis & Solusi IT Bandung & Cimahi', 40, 68)
         .text('Bandung: Jl. Citarip Wetan 3 No.115 | Cimahi: Jl. Terusan Karang Sari No.312 | WA: +62 812-2161-1651', 40, 82)
-        .text('Email: support@mdfkingpc.com | Web: www.mdfkingpc.com', 40, 96);
+        .text('Email: mdfkingpc@gmail.com | Web: www.mdfkingpc.store', 40, 96);
 
       doc
         .strokeColor('#CBD5E1')

@@ -161,3 +161,8 @@ export function invoiceMessage(d: { id: string; nama: string; perangkat: string;
     INVOICE.website,
   ].join('\n');
 }
+
+/** Pembuka chat untuk tiket yang invoice-nya belum siap. Lanjutannya diketik sendiri di WhatsApp. */
+export function chatMessage(d: { id: string; nama: string; perangkat: string }) {
+  return [`Halo Kak ${d.nama.trim()},`, '', `Kami dari MDFKINGPC, mengenai servis ${d.perangkat.trim()} Kakak (tiket *${d.id}*).`, '', ''].join('\n');
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { PERUSAHAAN, STATUS_SERVIS, bagiHasil, hariIni, jumlah, type Biaya, type SemuaData, type Tiket, type Transaksi } from '@/lib/bisnis';
+import { PERUSAHAAN, STATUS_SERVIS, bagiHasil, batal, hariIni, jumlah, type Biaya, type SemuaData, type Tiket, type Transaksi } from '@/lib/bisnis';
 import { rupiah } from '@/lib/format';
 import type { Line } from '@/lib/invoice';
 import { Toggle, MoneyInput } from './Fields';
@@ -44,7 +44,7 @@ export function LunasForm({ d, tiket, trx, items = [], total = 0, onClose, kirim
   const [biaya, setBiaya] = useState({ sparepart: awal.sparepart, antar: awal.antar });
   const [metode, setMetode] = useState(lama?.metode || 'Transfer bank');
   const [catatan, setCatatan] = useState(lama?.catatan || '');
-  const belumTutup = Boolean(tiket && !tiket.status.startsWith('5'));
+  const belumTutup = Boolean(tiket && !tiket.status.startsWith('5') && !batal(tiket));
   const [tutup, setTutup] = useState(belumTutup && !lama);
   const ps = lama?.persen || d.persen;
   const h = bagiHasil(masuk, jumlah(biaya.sparepart, (x) => x.harga), jumlah(biaya.antar, (x) => x.harga), ps, Boolean(teknisi));

@@ -9,7 +9,7 @@ import { useMe } from '@/components/admin/Me';
 import { SECTIONS } from '@/components/admin/schemas';
 import { Kosong, MuatUlang, Rangka, Stat } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
-import { hariIni, jumlah, namaBulan, nomor, punyaInvoice, saldo, selisihHari, sla, tanggalPendek, type SemuaData, type Tiket } from '@/lib/bisnis';
+import { batal, hariIni, jumlah, namaBulan, nomor, punyaInvoice, saldo, selisihHari, sla, tanggalPendek, type SemuaData, type Tiket } from '@/lib/bisnis';
 import { Badge, Inisial, StatusServis, type Warna } from '@/components/untitled/base';
 import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
 import { rupiah } from '@/lib/format';
@@ -161,6 +161,7 @@ function Tindakan({ d, uang }: { d: SemuaData; uang: boolean }) {
     const lunas = new Set(d.transaksi.filter((x) => x.status === 'Lunas').flatMap((x) => x.tiket.split(/,\s*/)));
     const umur = (t: Tiket) => (t.masuk ? selisihHari(t.masuk, now) : 0);
     const cek = (t: Tiket): Tugas | null => {
+      if (batal(t)) return null;
       const n = nomor(t.status);
       if (n < 4 && !lunas.has(t.id)) {
         if (sla(t)?.telat) return { t, urut: 0, apa: 'Lewat batas 4 hari', warna: 'red', tombol: 'Kejar pengerjaan' };

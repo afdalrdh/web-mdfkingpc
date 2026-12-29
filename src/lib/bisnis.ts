@@ -76,6 +76,9 @@ export interface AkunInfo {
 
 export const PERUSAHAAN = 'Perusahaan';
 export const STATUS_SERVIS = ['1. Menunggu Barang', '2. Barang Sudah Sampai', '3. Sedang Servis', '4. Selesai Servis', '5. Sudah Diantar / Dikirim Kembali'];
+/** Tiketnya tetap ada di data, tapi tidak ikut dihitung di daftar aktif, tagihan, dan dashboard. */
+export const BATAL = '6. Dibatalkan';
+export const ALASAN_BATAL = ['Pelanggan tidak jadi servis', 'Pelanggan tidak bisa dihubungi', 'Harga tidak cocok', 'Tidak bisa diperbaiki', 'Pesanan dobel atau salah isi'];
 export const STATUS_BARANG = ['Belum Sampai', 'Sudah Sampai di Workshop'];
 export const DANA = ['Kas', 'Dana Liburan', 'Dana Darurat'];
 /** Pilihan teknisi di spreadsheet. Akun baru dengan role teknisi ikut ditambahkan. */
@@ -96,12 +99,45 @@ export const hariIni = () => new Date().toLocaleDateString('sv-SE', { timeZone: 
 export const nomor = (status: string) => parseInt(status, 10) || 0;
 /** Selisih hari dari a ke b (yyyy-mm-dd). */
 export const selisihHari = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86_400_000);
+export const batal = (t: { status: string }) => nomor(t.status) === 6;
 export const punyaInvoice = (t: Tiket) => t.nilai !== null || /^https?:/.test(t.linkInvoice);
 export const transaksiTiket = (list: Transaksi[], id: string) => list.find((x) => x.tiket.split(/,\s*/).includes(id));
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 export const namaBulan = (ym: string) => `${BULAN[Number(ym.slice(5, 7)) - 1] || ym} ${ym.slice(0, 4)}`;
 export const tanggalPendek = (d: string) => (/^\d{4}-\d{2}-\d{2}/.test(d) ? `${Number(d.slice(8, 10))} ${BULAN[Number(d.slice(5, 7)) - 1].slice(0, 3)} ${d.slice(0, 4)}` : d);
+
+// Alasan batal ditulis di depan kolom Tindakan, jadi ikut terbaca di spreadsheet: "[Batal 29 Des 2026: Harga tidak cocok] ganti switch".
+const POLA_BATAL = /^\[Batal ([^:\]]*): ([^\]]*)\]\s*/;
+export function bacaBatal(tindakan: string): { tanggal: string; alasan: string } | null {
+  const m = tindakan.match(POLA_BATAL);
+  return m && { tanggal: m[1], alasan: m[2] };
+}
+export const tanpaBatal = (tindakan: string) => tindakan.replace(POLA_BATAL, '');
+export const tandaBatal = (alasan: string, tindakan: string) => `[Batal ${tanggalPendek(hariIni())}: ${alasan.replace(/[[\]]/g, '').trim()}] ${tanpaBatal(tindakan)}`.trim();
+/** Ganti catatannya saja, tanda batal di depannya tetap. */
+export const gantiCatatan = (tindakan: string, catatan: string) => (tindakan.match(POLA_BATAL)?.[0].trimEnd().concat(' ') || '') + catatan;
+
+/** Pilihan kendala dari form digabung dengan koma: "Ganti 1 Switch, Bongkar Pasang". Kalimat biasa tidak ikut dipecah. */
+export const daftarKendala = (kendala: string) => kendala.split(/,\s+(?=[A-Z])/).map((k) => k.trim()).filter(Boolean);
+
+/** "Jasa Antar / Jemput ke Rumah | Jl. Contoh No. 1" menjadi cara, alamat, dan link peta. */
+export function penyerahan(metode: string): { cara: string; alamat: string; peta: string } {
+  const [cara, ...sisa] = metode.split('|');
+  const teks = sisa.join('|').trim();
+  // Isian pelanggan: hanya link Google Maps yang boleh dibuka langsung.
+  const link = teks.match(/https:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.com|(?:www\.)?google\.(?:com|co\.id)\/maps)[^\s|]*/i)?.[0] || '';
+  const alamat = teks.replace(link, '').trim();
+  return { cara: cara.trim(), alamat, peta: link || (alamat.length > 8 ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat.replace(/\s+/g, ' '))}` : '') };
+}
+
+/** Isian lain yang ikut berubah saat status diganti, supaya tidak perlu mengubah tiga isian. */
+export function isiStatus(t: { sampai: string }, status: string): Partial<Pick<Tiket, 'status' | 'statusBarang' | 'sampai'>> {
+  const n = nomor(status);
+  if (n === 6) return { status };
+  if (n < 2) return { status, statusBarang: STATUS_BARANG[0], sampai: '' };
+  return { status, statusBarang: STATUS_BARANG[1], ...(t.sampai ? {} : { sampai: hariIni() }) };
+}
 
 /** Posisi SLA dihitung dari tanggal Jakarta. Rumus di spreadsheet memakai zona waktu Amerika, jadi bisa telat sehari. */
 export function sla(t: Tiket): { telat: boolean; teks: string } | null {

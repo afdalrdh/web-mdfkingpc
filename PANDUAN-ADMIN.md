@@ -46,16 +46,18 @@ Satu orang boleh punya lebih dari satu role.
 
 ### Alur servis dan uang
 
-1. **Teknisi**: buka tiket, isi status dan nama teknisi, buat invoice, lalu isi **Biaya servis** (harga beli sparepart dan siapa yang membayarnya, siapa yang antar jemput).
-2. **Finance**: setelah pelanggan membayar, buka tiketnya, tab **Status & pembayaran**, lalu tekan **Catat lunas**. Bagi hasil dihitung otomatis.
+1. **Teknisi**: buka tiket. Tab **Detail servis** berisi kendala, cerita pelanggan, alamat, dan tombol untuk langkah berikutnya. Tulis yang sudah dikerjakan di **Catatan pengerjaan**, buat invoice di tab **Invoice**, lalu isi **Biaya servis** di tab **Pembayaran** (harga beli sparepart dan siapa yang membayarnya, siapa yang antar jemput).
+2. **Finance**: setelah pelanggan membayar, buka tiketnya, tab **Pembayaran**, lalu tekan **Catat lunas**. Bagi hasil dihitung otomatis.
 3. **Finance**: menu **Keuangan → Transfer** menunjukkan siapa harus ditransfer berapa. Tandai setelah dikirim.
 4. Belanja toko (alat, iklan, domain) dicatat di **Keuangan → Pengeluaran**. Kalau ditalangi seseorang, otomatis masuk daftar Transfer.
+
+Pesanan yang batal: **Ubah status → Batalkan pesanan** (atau menu titik tiga di daftar tiket), lalu pilih alasannya. Statusnya di spreadsheet menjadi `6. Dibatalkan`, alasannya ditulis di kolom Tindakan. Tiketnya pindah ke tab **Dibatalkan** dan bisa diaktifkan lagi.
 
 Laba = uang masuk − sparepart − antar jemput. Persentase diubah super admin di **Keuangan → Bagi hasil** dan hanya berlaku untuk pembayaran sesudahnya.
 
 ## 2. Membuat dan mengirim invoice
 
-1. Buka menu **Tiket & invoice**, lalu klik baris tiketnya. Daftarnya diambil dari `Master_Servis`.
+1. Buka menu **Tiket & invoice**, klik baris tiketnya, lalu buka tab **Invoice**. Daftarnya diambil dari `Master_Servis`.
 2. Tekan item di **Saran dari form**, atau ketik di kotak **Tambah jasa atau barang**. Nama yang tidak ada di daftar bisa langsung dijadikan item baru. **Potongan harga** nilainya minus. Harganya otomatis dari **Konten website → Daftar harga**, jadi cukup diubah di satu tempat.
    - Kalau pelanggan membawa dua perangkat, tekan **Tambah perangkat** dan ketik namanya, misalnya "Keyboard Rexus". Nama itu jadi baris abu-abu di invoice. Item bisa dipindah lewat titik tiga di kanannya.
 3. Pelanggan yang ikut promo punya tombol **Gratiskan bongkar pasang**.

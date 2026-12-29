@@ -15,6 +15,7 @@ function Paper({ data }: { data: InvoiceData }) {
   const [scale, setScale] = useState(0);
   const [height, setHeight] = useState(900);
   const html = invoiceBody(data);
+  const tampak = scale > 0;
 
   useEffect(() => {
     const el = box.current;
@@ -29,7 +30,8 @@ function Paper({ data }: { data: InvoiceData }) {
     if (!ready || !body) return;
     body.innerHTML = html;
     setHeight(Math.max(700, body.scrollHeight));
-  }, [html, ready]);
+    // Saat tabnya tersembunyi (di HP) tingginya terbaca 0, jadi diukur lagi begitu terlihat.
+  }, [html, ready, tampak]);
 
   return (
     <div ref={box} className="w-full overflow-hidden bg-white" style={{ height: height * scale }}>

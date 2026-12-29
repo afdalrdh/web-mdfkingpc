@@ -35,7 +35,7 @@ export function Rangka({ n = 4 }: { n?: number }) {
 }
 
 /** Jendela isian. onSubmit boleh melempar error; pesannya tampil di dalam jendela. */
-export function Modal({ title, open, onClose, onSubmit, submit, children, wide }: { title: string; open: boolean; onClose: () => void; onSubmit: () => Promise<void>; submit: string; children: ReactNode; wide?: boolean }) {
+export function Modal({ title, open, onClose, onSubmit, submit, children, wide, kembali = 'Batal' }: { title: string; open: boolean; onClose: () => void; onSubmit: () => Promise<void>; submit: string; children: ReactNode; wide?: boolean; kembali?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -77,7 +77,7 @@ export function Modal({ title, open, onClose, onSubmit, submit, children, wide }
             {err && <Notice tone="error">{err}</Notice>}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={onClose} disabled={busy} className="btn-outline">
-                Batal
+                {kembali}
               </button>
               <button type="submit" disabled={busy} className="btn-primary">
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} {busy ? 'Menyimpan' : submit}

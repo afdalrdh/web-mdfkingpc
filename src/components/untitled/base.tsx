@@ -26,11 +26,11 @@ export function Badge({ color = 'gray', dot, children }: { color?: Warna; dot?: 
   );
 }
 
-/** Lima status servis di spreadsheet, tanpa nomor urutnya. */
+/** Status servis di spreadsheet, tanpa nomor urutnya. */
 export function StatusServis({ status }: { status: string }) {
   const n = parseInt(status, 10) || 0;
-  const teks = ['Baru', 'Menunggu barang', 'Barang sampai', 'Dikerjakan', 'Selesai', 'Sudah diantar'][n] || status;
-  const warna: Warna[] = ['gray', 'amber', 'blue', 'purple', 'green', 'gray'];
+  const teks = ['Baru', 'Menunggu barang', 'Barang sampai', 'Dikerjakan', 'Selesai', 'Sudah diantar', 'Dibatalkan'][n] || status;
+  const warna: Warna[] = ['gray', 'amber', 'blue', 'purple', 'green', 'gray', 'red'];
   return (
     <Badge color={warna[n] || 'gray'} dot>
       {teks}

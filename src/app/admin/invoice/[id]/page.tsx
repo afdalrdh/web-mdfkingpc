@@ -11,13 +11,15 @@ import { PilihItem } from '@/components/admin/PilihItem';
 import { SendPanel } from '@/components/admin/SendPanel';
 import { api, forget } from '@/components/admin/api';
 import { ServisCard } from '@/components/admin/ServisCard';
-import { DATA_URL } from '@/components/admin/useBisnis';
+import { ServisDetail, type IsiTiket } from '@/components/admin/ServisDetail';
+import { DATA_URL, useBisnis } from '@/components/admin/useBisnis';
 import { type InvoiceItem, type Ticket } from '@/components/admin/types';
 import { Badge, MenuAksi, StatusServis, Tabs } from '@/components/untitled/base';
 import type { InvoicePreset, PriceGroup } from '@/content/types';
 import { daftarHarga, hargaWeb, saranHarga, urutkanUntuk, type ItemHarga } from '@/lib/harga';
-import { cx, rupiah } from '@/lib/format';
-import { invoiceDate, invoiceTotal, parseRp, phoneIntl, type InvoiceData } from '@/lib/invoice';
+import { batal, punyaInvoice, tanpaBatal, transaksiTiket } from '@/lib/bisnis';
+import { cx, rupiah, waLink } from '@/lib/format';
+import { chatMessage, invoiceDate, invoiceMessage, invoiceTotal, parseRp, phoneIntl, type InvoiceData } from '@/lib/invoice';
 
 const KOLOM_ITEM = 'grid-cols-[3rem_minmax(0,1fr)_5rem_3.5rem] gap-2 sm:grid-cols-[minmax(0,1fr)_3.25rem_7rem_5.75rem_3.5rem]';
 
@@ -25,6 +27,15 @@ const LAIN = 'Lainnya';
 let seq = 0;
 const newKey = () => `i${Date.now()}${seq++}`;
 const isUrl = (s: string) => /^https?:/.test(s);
+
+function Rangka2() {
+  return (
+    <div className="grid animate-pulse gap-5 lg:grid-cols-2" role="status" aria-label="Memuat tiket">
+      <div className="h-[32rem] rounded-lg bg-ink-200/70" />
+      <div className="hidden h-[32rem] rounded-lg bg-ink-200/70 lg:block" />
+    </div>
+  );
+}
 
 export default function InvoicePage({ params }: { params: { id: string } }) {
   const id = decodeURIComponent(params.id);
@@ -41,7 +52,13 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
   const [kecil, setKecil] = useState(false); // layar sempit: pratinjau jadi tab sendiri
   const { pesan } = useFeedback();
   const me = useMe();
-  const [view, setView] = useState('isi');
+  const { d, loading: muatTiket, err: errTiket, kirim: kirimBisnis } = useBisnis();
+  const [view, setViewState] = useState('servis');
+  // Bagian yang dibuka ikut di alamat, jadi link dari daftar tiket bisa langsung ke invoice.
+  const setView = (v: string) => {
+    setViewState(v);
+    window.history.replaceState(null, '', v === 'servis' ? window.location.pathname : `?t=${v === 'isi' ? 'invoice' : v}`);
+  };
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -55,9 +72,10 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
   const itemKey = JSON.stringify(lines);
   const dirty = !loading && Boolean(ticket) && JSON.stringify([itemKey, tindakan]) !== savedKey;
   const itemsDirty = !savedKey || JSON.parse(savedKey)[0] !== itemKey;
+  const itemsBerubah = Boolean(savedKey) && itemsDirty;
 
-  /** Buat PDF di Apps Script. Kalau isinya tidak berubah, PDF lama yang dipakai. */
-  const makePdf = async (baru = false) => {
+  /** Buat PDF di Apps Script. Kalau isinya tidak berubah, PDF lama yang dipakai. Hasilnya link PDF, kosong kalau gagal. */
+  const makePdf = async (baru = false): Promise<string | void> => {
     const n = ++run.current;
     setPdfErr('');
     setPdfBusy(true);
@@ -66,6 +84,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       if (n !== run.current) return;
       setPdf({ url: data.pdfUrl, date: data.date || invoiceDate(), emailReady: data.emailReady });
       if (baru) pesan({ teks: 'Invoice tersimpan dan PDF siap. Tekan Kirim invoice untuk mengirim.' });
+      return data.pdfUrl;
     } catch (e) {
       if (n === run.current) setPdfErr((e as Error).message);
     } finally {
@@ -104,6 +123,12 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
   }, [id]);
 
   useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('t');
+    if (v === 'invoice') setViewState('isi');
+    if (v === 'bayar') setViewState('bayar');
+  }, []);
+
+  useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
@@ -114,7 +139,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
     const m = window.matchMedia('(max-width: 1023px)');
     const f = () => {
       setKecil(m.matches);
-      if (!m.matches) setView((v) => (v === 'lihat' ? 'isi' : v));
+      if (!m.matches) setViewState((v) => (v === 'lihat' ? 'isi' : v));
     };
     f();
     m.addEventListener('change', f);
@@ -122,7 +147,15 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
   }, []);
   const simpanBaru = useRef(() => {});
   useEffect(() => {
-    simpanBaru.current = () => void (dirty && save());
+    simpanBaru.current = () => {
+      if (!dirty) return;
+      if (itemsBerubah) return void save();
+      // Hanya catatan pengerjaan yang berubah: tidak perlu membuat PDF baru.
+      simpanTiket({ tindakan }).then(
+        () => pesan({ teks: 'Catatan tersimpan.' }),
+        (e: Error) => pesan({ teks: e.message, salah: true }),
+      );
+    };
   });
   // Ctrl/Cmd + S menyimpan, sama seperti di halaman konten.
   useEffect(() => {
@@ -247,9 +280,10 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       return l.map((i) => (/bongkar/i.test(i.name) && i.price >= 0 ? { ...i, price: 0, name: /promo/i.test(i.name) ? i.name : `${i.name} (promo testimoni)` } : i));
     });
 
-  const save = async () => {
+  const save = async (): Promise<string | void> => {
     if (saving || pdfBusy) return;
     setErr('');
+    if (view !== 'lihat') setView('isi');
     if (!lines.some((i) => i.name.trim())) return setErr('Tambahkan minimal satu item.');
     const tanpaNama = items.find((i) => !i.name.trim());
     if (tanpaNama) {
@@ -266,7 +300,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       setSavedKey(JSON.stringify([itemKey, tindakan]));
       setTicket((t) => (t ? { ...t, tindakan, total: `Rp ${total.toLocaleString('en-US')}` } : t));
       setSaving(false);
-      await makePdf(true);
+      return await makePdf(true);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -280,6 +314,39 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
   const saran = suggested.filter((p) => !items.some((i) => i.name === p.name && (i.group === tujuan || i.group === LAIN)));
   const potongan = lines.reduce((n, l) => n + (l.price < 0 ? l.price * l.qty : 0), 0);
   const alat = groups.filter((g) => g !== LAIN);
+
+  // Data servis dari salinan daftar tiket, jadi langsung tampil tanpa menunggu data invoice.
+  const info = d?.tiket.find((x) => x.id === id);
+  const status = info?.status ?? ticket?.status;
+  const adaInvoice = ticket ? Boolean(pdf) || isUrl(ticket.linkInvoice) || (Boolean(savedKey) && JSON.parse(savedKey)[0] !== '[]') : Boolean(info && punyaInvoice(info));
+  const lunas = Boolean(d && transaksiTiket(d.transaksi, id)?.status === 'Lunas');
+  const simpanTiket = async (isi: IsiTiket) => {
+    const rapi = isi.tindakan === undefined ? isi : { ...isi, tindakan: isi.tindakan.trim() };
+    await kirimBisnis('ubahTiket', { id, isi: rapi });
+    if (rapi.tindakan === undefined) return;
+    setTindakan(rapi.tindakan);
+    setTindakanEdited(Boolean(rapi.tindakan));
+    setSavedKey((k) => (k ? JSON.stringify([JSON.parse(k)[0], rapi.tindakan]) : k));
+  };
+
+  // Chat ke pelanggan: pesan tagihan kalau PDF sudah siap, selain itu pembuka chat saja.
+  const orang = ticket || info;
+  const nomorWa = phoneIntl(orang?.whatsapp || '');
+  const perangkat = alat.length > 1 ? alat.join(' dan ') : orang?.perangkat || orang?.kategori || 'perangkat';
+  const waTagihan = (pdfUrl: string) => waLink(nomorWa, invoiceMessage({ id, nama: orang?.nama || '', perangkat, total, pdfUrl }));
+  const waSalam = waLink(nomorWa, chatMessage({ id, nama: orang?.nama || '', perangkat }));
+  const waChat = canSend && pdf ? waTagihan(pdf.url) : waSalam;
+  /** Sekali tekan: simpan kalau ada perubahan, buat PDF, lalu buka WhatsApp dengan pesan tagihannya. */
+  const simpanLaluWa = async () => {
+    // Tab dibuka saat tombol ditekan supaya tidak diblokir browser.
+    const w = window.open('', '_blank');
+    w?.document.write('<title>Menyiapkan WhatsApp</title><p style="font-family:Arial;padding:24px">Menyimpan invoice dan membuat PDF. WhatsApp terbuka sebentar lagi.</p>');
+    const url = await (itemsDirty ? save() : makePdf());
+    if (!url) return w?.close();
+    if (!w || w.closed) return pesan({ teks: 'PDF siap. Tekan Kirim WA sekali lagi untuk membuka WhatsApp.' });
+    w.opener = null;
+    w.location.href = waTagihan(url);
+  };
 
   const simpan =
     dirty || !canSend ? (
@@ -309,9 +376,9 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       title={id}
       crumbs={[{ label: 'Tiket', href: '/admin/tiket' }]}
       badge={
-        ticket && (
+        status !== undefined && (
           <span className="flex items-center gap-2">
-            <StatusServis status={ticket.status} />
+            <StatusServis status={status} />
             {dirty && (
               <Badge color="amber" dot>
                 Belum disimpan
@@ -321,28 +388,70 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
         )
       }
       dirty={dirty ? ['invoice'] : []}
-      actions={ticket && simpan}
+      actions={ticket && (view === 'isi' || view === 'lihat' || itemsBerubah) && simpan}
     >
-      {loading ? (
-        <div className="grid animate-pulse gap-5 lg:grid-cols-2" role="status" aria-label="Memuat tiket">
-          <div className="h-[32rem] rounded-lg bg-ink-200/70" />
-          <div className="hidden h-[32rem] rounded-lg bg-ink-200/70 lg:block" />
-        </div>
+      <div className="mb-4">
+        <Tabs
+          label="Bagian tiket"
+          value={view}
+          onChange={setView}
+          items={[
+            { id: 'servis', label: 'Detail servis' },
+            { id: 'isi', label: 'Invoice' },
+            { id: 'bayar', label: 'Pembayaran' },
+            { id: 'lihat', label: 'Pratinjau' },
+          ].filter((t) => t.id !== 'lihat' || kecil)}
+        />
+      </div>
+
+      {view === 'servis' &&
+        (info ? (
+          <ServisDetail
+            t={info}
+            d={d}
+            bisaUbah={d?.siap !== false}
+            tindakan={loading || !ticket ? info.tindakan : tindakan}
+            tersimpan={savedKey ? JSON.parse(savedKey)[1] : info.tindakan}
+            onTindakan={
+              loading || !ticket
+                ? null
+                : (v) => {
+                    setTindakan(v);
+                    setTindakanEdited(Boolean(v));
+                  }
+            }
+            simpan={simpanTiket}
+            waLink={nomorWa && waSalam}
+            invoice={{ ada: adaInvoice, total: ticket ? total : info.nilai ?? parseRp(info.total), lunas }}
+            onInvoice={() => setView('isi')}
+          />
+        ) : muatTiket ? (
+          <Rangka2 />
+        ) : (
+          <Notice tone="error">{errTiket || 'Tiket tidak ditemukan.'}</Notice>
+        ))}
+
+      {view === 'bayar' &&
+        (d?.siap === false ? (
+          <Notice tone="info">Biaya dan pembayaran bisa dicatat di sini setelah Bisnis.gs dipasang. Langkahnya ada di PANDUAN-ADMIN.md.</Notice>
+        ) : info && d && !loading ? (
+          <div className="max-w-3xl">
+            <ServisCard t={info} d={d} kirim={kirimBisnis} items={lines} total={total} itemsDirty={itemsBerubah} />
+          </div>
+        ) : muatTiket || loading ? (
+          <Rangka2 />
+        ) : (
+          <Notice tone="error">{errTiket || err || 'Tiket tidak ditemukan.'}</Notice>
+        ))}
+
+      {view !== 'isi' && view !== 'lihat' ? null : loading ? (
+        <Rangka2 />
       ) : !ticket || !data ? (
         <Notice tone="error">{err || 'Tiket tidak ditemukan.'}</Notice>
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
-            <Tabs
-              label="Bagian tiket"
-              value={view}
-              onChange={setView}
-              items={[
-                { id: 'isi', label: 'Invoice' },
-                { id: 'servis', label: 'Status & pembayaran' },
-                { id: 'lihat', label: 'Pratinjau' },
-              ].filter((t) => t.id !== 'lihat' || kecil)}
-            />
+            {status && batal({ status }) && <Notice tone="warn">Pesanan ini sudah dibatalkan. Buat invoice hanya kalau ada biaya yang tetap ditagih.</Notice>}
             {err && <Notice tone="error">{err}</Notice>}
             {pdfErr && !pdfBusy && (
               <Notice tone="error">
@@ -352,10 +461,6 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
                 </button>
               </Notice>
             )}
-
-            <div className={view === 'servis' ? '' : 'hidden'}>
-              <ServisCard id={id} items={lines} total={total} itemsDirty={itemsDirty} onStatus={(s) => setTicket((t) => (t ? { ...t, status: s } : t))} />
-            </div>
 
             <div className={cx('card divide-y divide-ink-200', view !== 'isi' && 'hidden')}>
               {/* Data dari form pemesanan */}
@@ -368,9 +473,13 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
                   <dt className="text-ink-500">Pelanggan</dt>
                   <dd className="min-w-0">
                     {ticket.nama} ·{' '}
-                    <a className="text-blue-700 hover:underline" href={`https://wa.me/${phoneIntl(ticket.whatsapp)}`} target="_blank" rel="noopener noreferrer">
-                      {ticket.whatsapp}
-                    </a>
+                    {nomorWa ? (
+                      <a className="text-blue-700 hover:underline" href={waChat} target="_blank" rel="noopener noreferrer" title={canSend ? 'Chat WhatsApp dengan pesan tagihan' : 'Chat WhatsApp dengan pesan pembuka'}>
+                        {ticket.whatsapp}
+                      </a>
+                    ) : (
+                      <span className="text-ink-500">{ticket.whatsapp || 'Nomor WA kosong'}</span>
+                    )}
                     <span className="block truncate text-caption text-ink-500">{ticket.email || 'Email kosong'}</span>
                   </dd>
                   <dt className="text-ink-500">Permintaan</dt>
@@ -380,6 +489,12 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
                   </dd>
                   <dt className="text-ink-500">Penyerahan</dt>
                   <dd className="min-w-0 break-words">{ticket.metode || '-'}</dd>
+                  {tindakanEdited && tanpaBatal(tindakan) && (
+                    <>
+                      <dt className="text-ink-500">Dikerjakan</dt>
+                      <dd className="min-w-0 whitespace-pre-line break-words">{tanpaBatal(tindakan)}</dd>
+                    </>
+                  )}
                 </dl>
                 {promo && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sm bg-emerald-50 px-3 py-2 text-caption text-emerald-800">
@@ -577,22 +692,6 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
                   <span className="text-h3">{rupiah(total)}</span>
                 </p>
               </section>
-
-              <section className="p-4">
-                <label className="label" htmlFor="tindakan">
-                  Ringkasan tindakan <span className="font-normal text-ink-500">(tidak tampil di invoice)</span>
-                </label>
-                <textarea
-                  id="tindakan"
-                  rows={2}
-                  className="input"
-                  value={tindakan}
-                  onChange={(e) => {
-                    setTindakan(e.target.value);
-                    setTindakanEdited(true);
-                  }}
-                />
-              </section>
             </div>
           </div>
 
@@ -605,7 +704,17 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
                   {pdfBusy ? 'Menyiapkan PDF di Google Drive…' : canSend ? 'PDF sudah siap' : 'Sama dengan PDF yang dikirim'}
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {nomorWa &&
+                  (canSend ? (
+                    <a href={waChat} target="_blank" rel="noopener noreferrer" className="btn-wa">
+                      Kirim WA
+                    </a>
+                  ) : (
+                    <button type="button" onClick={simpanLaluWa} disabled={busy || !lines.length} className="btn-wa" title="Simpan, buat PDF, lalu buka WhatsApp">
+                      Kirim WA
+                    </button>
+                  ))}
                 <button type="button" onClick={() => printInvoice(data) || pesan({ teks: 'Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini.', salah: true })} className="btn-outline">
                   <Printer className="h-4 w-4 text-ink-400" /> Print
                 </button>
@@ -626,7 +735,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
               onClose={() => setKirim(false)}
               data={data}
               total={total}
-              perangkat={alat.length > 1 ? alat.join(' dan ') : ticket.perangkat || ticket.kategori || 'perangkat'}
+              perangkat={perangkat}
               email={ticket.email.trim()}
               pdfUrl={pdf.url}
               emailReady={pdf.emailReady}
