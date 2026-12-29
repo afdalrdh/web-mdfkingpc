@@ -62,7 +62,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             {t.isi && <p className="mt-1 text-body-s text-ink-500">{t.isi}</p>}
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" autoFocus className="btn-outline" onClick={() => tutup(false)}>Batal</button>
-              <button type="button" className={t.bahaya ? 'btn-primary' : 'btn-outline !bg-ink-950 !text-ink-0'} onClick={() => tutup(true)}>{t.tombol}</button>
+              <button type="button" className={t.bahaya ? 'btn-primary bahaya' : 'btn-primary'} onClick={() => tutup(true)}>{t.tombol}</button>
             </div>
           </>
         )}

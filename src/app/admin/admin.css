@@ -57,13 +57,20 @@ html:has(.adm) :is(.btn, .btn-dark, .btn-outline):hover {
 }
 html:has(.adm) .btn-primary,
 html:has(.adm) .btn-blue {
-  background: #de0a20;
+  background: #0a6fd0;
   color: #fff;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18), inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.05);
 }
 html:has(.adm) :is(.btn-primary, .btn-blue):hover {
-  background: #b80819;
+  background: #0759aa;
   color: #fff;
+}
+/* Merah hanya untuk aksi yang membatalkan, menghapus, atau membuang perubahan. */
+html:has(.adm) .btn-primary.bahaya {
+  background: #de0a20;
+}
+html:has(.adm) .btn-primary.bahaya:hover {
+  background: #b80819;
 }
 html:has(.adm) .btn-wa {
   background: #128c4a;

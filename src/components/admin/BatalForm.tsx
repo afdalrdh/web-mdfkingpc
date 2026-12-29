@@ -15,7 +15,7 @@ export function BatalForm({ t, tindakan, onClose, onBatal }: { t: { id: string; 
     await onBatal({ status: BATAL, tindakan: tandaBatal(alasan, tindakan) });
   };
   return (
-    <Modal open onClose={onClose} onSubmit={simpan} title={`Batalkan ${t.id}?`} submit="Batalkan pesanan" kembali="Kembali">
+    <Modal open onClose={onClose} onSubmit={simpan} title={`Batalkan ${t.id}?`} submit="Batalkan pesanan" kembali="Kembali" bahaya>
       <p className="text-body-s text-ink-500">
         {[t.perangkat, t.nama.trim()].filter(Boolean).join(' · ')}. Tiket ini hilang dari daftar aktif, tapi datanya tetap ada dan bisa diaktifkan lagi.
       </p>

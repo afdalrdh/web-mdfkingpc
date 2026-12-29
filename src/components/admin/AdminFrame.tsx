@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ChevronSelectorVertical, CoinsHand, HomeLine, Key01, LayoutGrid01, LayoutLeft, LinkExternal01, LogOut01, Menu02, Receipt, Users01, Wallet02, X } from '@untitledui/icons';
 import { Inisial, MenuAksi, iconBtn, type Icon } from '@/components/untitled/base';
-import { nomor, type SemuaData } from '@/lib/bisnis';
+import { belumTransfer, nomor, type SemuaData } from '@/lib/bisnis';
 import { cx } from '@/lib/format';
 import { ROLES, type Akses, type Role } from '@/lib/roles';
 import { forgetAll, peek } from './api';
@@ -72,7 +72,7 @@ export function AdminFrame({ title, crumbs = [], badge, actions, children, secti
     const hitung = () => {
       const d = peek<{ data: SemuaData }>('/api/admin/data')?.data;
       if (!d) return;
-      setN({ '/admin/tiket': d.tiket.filter((t) => nomor(t.status) < 5).length, '/admin/keuangan': d.transfer.filter((t) => !t.lunas).length });
+      setN({ '/admin/tiket': d.tiket.filter((t) => nomor(t.status) < 5).length, '/admin/keuangan': belumTransfer(d.transfer) });
     };
     hitung();
     window.addEventListener('mdf-data', hitung);

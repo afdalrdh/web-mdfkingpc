@@ -74,6 +74,10 @@ export interface AkunInfo {
   adaSandi: boolean;
 }
 
+/** Catatan dari servis atau belanja yang sama untuk orang yang sama tampil sebagai satu baris. */
+export const kunciTransfer = (t: Transfer) => `${t.orang}|${t.sumber || t.id}`;
+export const belumTransfer = (list: Transfer[]) => new Set(list.filter((t) => !t.lunas).map(kunciTransfer)).size;
+
 export const PERUSAHAAN = 'Perusahaan';
 export const STATUS_SERVIS = ['1. Menunggu Barang', '2. Barang Sudah Sampai', '3. Sedang Servis', '4. Selesai Servis', '5. Sudah Diantar / Dikirim Kembali'];
 /** Tiketnya tetap ada di data, tapi tidak ikut dihitung di daftar aktif, tagihan, dan dashboard. */

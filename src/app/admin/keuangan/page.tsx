@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Edit01, Loading01, Plus, ReverseLeft, Trash01 } from '@untitledui/icons';
+import { Edit01, Loading01, Plus, Trash01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
+import { BukuTransfer } from '@/components/admin/BukuTransfer';
 import { LunasForm } from '@/components/admin/LunasForm';
 import { MoneyInput } from '@/components/admin/Fields';
 import { useFeedback } from '@/components/admin/feedback';
 import { useMe } from '@/components/admin/Me';
 import { Cari, Field, Modal, MuatUlang, PilihOrang, Rangka, Stat, Unduh, daftarOrang } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
-import { Badge, Inisial, MenuAksi, Tabs } from '@/components/untitled/base';
+import { Badge, MenuAksi, Tabs } from '@/components/untitled/base';
 import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
-import { DANA, PERUSAHAAN, bagiHasil, hariIni, jumlah, namaBulan, saldo, tanggalPendek, type Persen, type SemuaData, type Transaksi, type Transfer } from '@/lib/bisnis';
+import { DANA, PERUSAHAAN, bagiHasil, belumTransfer, hariIni, jumlah, namaBulan, saldo, tanggalPendek, type Persen, type SemuaData, type Transaksi } from '@/lib/bisnis';
 import { cx, rupiah } from '@/lib/format';
 
 const TAB = [
@@ -55,10 +56,10 @@ export default function Keuangan() {
             <Stat label="Harus ditransfer" value={rupiah(belum)} tone={belum ? 'danger' : undefined} note="ke teknisi dan yang menalangi" />
           </div>
           <div className="mb-4 mt-5">
-            <Tabs items={TAB.map((t) => ({ ...t, n: t.id === 'transfer' ? d.transfer.filter((x) => !x.lunas).length : undefined }))} value={tab} onChange={pindah} label="Bagian keuangan" />
+            <Tabs items={TAB.map((t) => ({ ...t, n: t.id === 'transfer' ? belumTransfer(d.transfer) : undefined }))} value={tab} onChange={pindah} label="Bagian keuangan" />
           </div>
           {tab === 'masuk' && <Masuk d={d} kirim={kirim} />}
-          {tab === 'transfer' && <DaftarTransfer d={d} kirim={kirim} />}
+          {tab === 'transfer' && <BukuTransfer d={d} kirim={kirim} />}
           {tab === 'keluar' && <Keluar d={d} kirim={kirim} />}
           {tab === 'bagi' && <Bagi d={d} kirim={kirim} />}
         </>
@@ -161,94 +162,6 @@ function Masuk({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
       />
       {form && <LunasForm d={d} trx={form.trx} tiket={form.trx?.tiket && !form.trx.tiket.includes(',') ? d.tiket.find((t) => t.id === form.trx!.tiket) : null} kirim={kirim} onClose={() => setForm(null)} />}
     </>
-  );
-}
-
-function DaftarTransfer({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
-  const [riwayat, setRiwayat] = useState(false);
-  const [orang, setOrang] = useState('');
-  const { busy, jalan } = useAksi(kirim);
-  const { tanya } = useFeedback();
-  const asal = (t: Transfer) => {
-    const x = d.transaksi.find((k) => k.id === t.sumber);
-    const p = d.pengeluaran.find((k) => k.id === t.sumber);
-    return { nama: x ? x.pelanggan : p ? p.nama : '-', tiket: x?.tiket || '' };
-  };
-  const bagian = d.transfer.filter((t) => t.lunas === riwayat);
-  const list = bagian.filter((t) => !orang || t.orang === orang);
-  const semua = Array.from(new Set(bagian.map((t) => t.orang))).sort((a, b) => a.localeCompare(b));
-  const tandai = (ids: string[], sudah: boolean, teks: string, kunci: string) => jalan(kunci, 'transfer', { ids, sudah }, teks, () => jalan(kunci, 'transfer', { ids, sudah: !sudah }, 'Dikembalikan seperti semula.'));
-  const semuanya = async (o: string) => {
-    const milik = d.transfer.filter((t) => t.orang === o && !t.lunas);
-    const total = rupiah(jumlah(milik, (t) => t.jumlah));
-    if (await tanya({ judul: `Sudah transfer ${total} ke ${o}?`, isi: `${milik.length} catatan akan ditandai sudah ditransfer.`, tombol: 'Ya, sudah' })) tandai(milik.map((t) => t.id), true, `${total} ke ${o} ditandai sudah ditransfer.`, o);
-  };
-  const tombol = (t: Transfer) => (
-    <button type="button" disabled={Boolean(busy)} onClick={() => tandai([t.id], !riwayat, riwayat ? 'Tanda transfer dibatalkan.' : `${rupiah(t.jumlah)} ke ${t.orang} ditandai sudah ditransfer.`, t.id)} className="btn-outline !min-h-0 !py-1.5" aria-label={riwayat ? 'Batalkan tanda transfer' : 'Tandai sudah ditransfer'}>
-      {busy === t.id ? <Loading01 className="h-4 w-4 animate-spin" /> : riwayat ? <ReverseLeft className="h-4 w-4 text-ink-400" /> : <Check className="h-4 w-4 text-ink-400" />} {riwayat ? 'Batalkan' : 'Sudah'}
-    </button>
-  );
-  const kolom: Kolom<Transfer>[] = [
-    { id: 'orang', label: 'Untuk siapa', sort: (t) => t.orang, total: 'Jumlah', cell: (t) => <span className="flex items-center gap-2 font-medium text-ink-950"><Inisial nama={t.orang} kecil /> {t.orang}</span> },
-    { id: 'jenis', label: 'Jenis', sort: (t) => t.jenis, total: '', cell: (t) => <Badge color={/teknisi/i.test(t.jenis) ? 'blue' : 'gray'}>{t.jenis}</Badge> },
-    { id: 'asal', label: 'Dari', sort: (t) => asal(t).nama, total: '', cell: (t) => { const x = asal(t); return <span className="block max-w-xs"><Sel a={x.nama} b={x.tiket} /></span>; } },
-    ...(riwayat ? [{ id: 'tanggal', label: 'Ditransfer', sort: (t: Transfer) => t.tanggal, total: '' as const, cell: (t: Transfer) => <span className="whitespace-nowrap">{t.tanggal ? tanggalPendek(t.tanggal) : '-'}</span> }] : []),
-    { id: 'jumlah', label: 'Jumlah', kanan: true, sort: (t) => t.jumlah, total: rupiah(jumlah(list, (t) => t.jumlah)), cell: (t) => <span className="font-medium text-ink-950">{rupiah(t.jumlah)}</span> },
-    { id: 'aksi', label: '', kanan: true, lebar: 'w-32', total: '', cell: tombol },
-  ];
-  return (
-    <div className="space-y-4">
-      {!riwayat && semua.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {semua.map((o) => {
-            const milik = bagian.filter((t) => t.orang === o);
-            return (
-              <li key={o} className="card flex items-center gap-3 p-3">
-                <Inisial nama={o} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-caption text-ink-500">{o} · {milik.length} catatan</p>
-                  <p className="tabular text-body-s font-semibold">{rupiah(jumlah(milik, (t) => t.jumlah))}</p>
-                </div>
-                <button type="button" disabled={Boolean(busy)} onClick={() => semuanya(o)} className="btn-outline" aria-label={`Sudah ditransfer semua ke ${o}`}>{busy === o ? <Loading01 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 text-ink-400" />} Semua</button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <Tabel
-        key={String(riwayat)}
-        label="Transfer"
-        rows={list}
-        kolom={kolom}
-        kunci={(t) => t.id}
-        urut={riwayat ? { id: 'tanggal', turun: true } : { id: 'orang', turun: false }}
-        kosong={riwayat ? 'Belum ada transfer.' : 'Tidak ada yang harus ditransfer.'}
-        atas={
-          <>
-            <select className="input !w-auto" value={riwayat ? '1' : ''} onChange={(e) => { setRiwayat(Boolean(e.target.value)); setOrang(''); }} aria-label="Status transfer">
-              <option value="">Belum ditransfer</option>
-              <option value="1">Sudah ditransfer</option>
-            </select>
-            <select className="input !w-auto" value={orang} onChange={(e) => setOrang(e.target.value)} aria-label="Pilih orang">
-              <option value="">Semua orang</option>
-              {semua.map((o) => <option key={o}>{o}</option>)}
-            </select>
-          </>
-        }
-        hp={(t) => {
-          const x = asal(t);
-          return (
-            <div className="flex items-center gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-body-s font-semibold">{t.orang} · {rupiah(t.jumlah)}</p>
-                <p className="truncate text-caption text-ink-500">{t.jenis} · {x.nama} {x.tiket}</p>
-              </div>
-              {tombol(t)}
-            </div>
-          );
-        }}
-      />
-    </div>
   );
 }
 

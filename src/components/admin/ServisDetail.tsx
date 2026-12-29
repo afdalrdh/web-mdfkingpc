@@ -163,7 +163,7 @@ export function ServisDetail({ t, d, bisaUbah, tindakan, tersimpan, onTindakan, 
                 <ul className="mt-2 space-y-1.5">
                   {kendala.map((k) => (
                     <li key={k} className="flex items-start gap-2.5 text-body">
-                      <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" aria-hidden />
+                      <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400" aria-hidden />
                       <span className="min-w-0 break-words font-medium">
                         {k}
                         {/^(lainnya|kerusakan lain)$/i.test(k) && <span className="font-normal text-ink-500"> (lihat cerita pelanggan)</span>}
