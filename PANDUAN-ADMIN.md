@@ -53,6 +53,8 @@ Satu orang boleh punya lebih dari satu role.
 
 Pesanan yang batal: **Ubah status → Batalkan pesanan** (atau menu titik tiga di daftar tiket), lalu pilih alasannya. Statusnya di spreadsheet menjadi `6. Dibatalkan`, alasannya ditulis di kolom Tindakan. Tiketnya pindah ke tab **Dibatalkan** dan bisa diaktifkan lagi.
 
+Posisi uang ada di **Keuangan → Ringkasan**: jumlah yang seharusnya ada, dibagi ke kas, dana liburan, dana darurat, dan yang belum ditransfer. Riwayat naik turunnya tiap dana ada di **Keuangan → Buku dana**.
+
 Laba = uang masuk − sparepart − antar jemput. Persentase diubah super admin di **Keuangan → Bagi hasil** dan hanya berlaku untuk pembayaran sesudahnya.
 
 ## 2. Membuat dan mengirim invoice

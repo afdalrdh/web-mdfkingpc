@@ -42,7 +42,7 @@ export function LunasForm({ d, tiket, trx, items = [], total = 0, onClose, kirim
   const [pelanggan, setPelanggan] = useState(lama?.pelanggan || tiket?.nama.trim() || '');
   const [teknisi, setTeknisi] = useState(awal.teknisi);
   const [biaya, setBiaya] = useState({ sparepart: awal.sparepart, antar: awal.antar });
-  const [metode, setMetode] = useState(lama?.metode || 'Transfer bank');
+  const [metode, setMetode] = useState(lama ? lama.metode : 'Transfer bank');
   const [catatan, setCatatan] = useState(lama?.catatan || '');
   const belumTutup = Boolean(tiket && !tiket.status.startsWith('5') && !batal(tiket));
   const [tutup, setTutup] = useState(belumTutup && !lama);
@@ -74,7 +74,8 @@ export function LunasForm({ d, tiket, trx, items = [], total = 0, onClose, kirim
             {['Transfer bank', 'Tunai', 'QRIS / e-wallet', 'Tokopedia'].map((m) => (
               <option key={m}>{m}</option>
             ))}
-            {!['Transfer bank', 'Tunai', 'QRIS / e-wallet', 'Tokopedia'].includes(metode) && <option>{metode}</option>}
+            {lama && !lama.metode && <option value="">Belum dicatat</option>}
+            {metode && !['Transfer bank', 'Tunai', 'QRIS / e-wallet', 'Tokopedia'].includes(metode) && <option>{metode}</option>}
           </select>
         </Field>
         <Field label="Dikerjakan oleh" hint={teknisi ? undefined : 'Tanpa teknisi, bagiannya masuk ke kas.'}>

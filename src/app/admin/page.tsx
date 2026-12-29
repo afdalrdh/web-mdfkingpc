@@ -10,6 +10,7 @@ import { SECTIONS } from '@/components/admin/schemas';
 import { Kosong, MuatUlang, Rangka, Stat } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
 import { batal, hariIni, jumlah, namaBulan, nomor, punyaInvoice, saldo, selisihHari, sla, tanggalPendek, type SemuaData, type Tiket } from '@/lib/bisnis';
+import { catatanKas } from '@/lib/buku';
 import { Badge, Inisial, StatusServis, type Warna } from '@/components/untitled/base';
 import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
 import { rupiah } from '@/lib/format';
@@ -145,7 +146,7 @@ function Uang({ d }: { d: SemuaData }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Pemasukan" value={rupiah(jumlah(isi, (x) => x.pemasukan))} note={`${isi.length} pembayaran`} />
         <Stat label="Laba bersih" value={rupiah(jumlah(isi, (x) => x.laba))} note="sebelum bagi hasil" />
-        <Stat label="Kas saat ini" value={rupiah(s.kas)} tone={s.kas < s.talangan ? 'danger' : undefined} note={s.talangan ? `belum dikurangi talangan ${rupiah(s.talangan)}` : 'setelah pengeluaran'} />
+        <Stat label="Kas saat ini" value={rupiah(s.kas)} tone={s.kas < s.talangan ? 'danger' : undefined} note={catatanKas(s)} />
         <Stat label="Harus ditransfer" value={rupiah(harus)} tone={harus ? 'danger' : undefined} note={<Link href="/admin/keuangan?t=transfer" className="font-semibold text-blue-700 hover:underline">Lihat rincian</Link>} />
       </div>
     </section>

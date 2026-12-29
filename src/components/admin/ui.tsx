@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Loading01 as Loader2, Plus, Trash01 as Trash2, X } from '@untitledui/icons';
 import { Download01 as Download, RefreshCw01, SearchLg } from '@untitledui/icons';
 import { iconBtn } from '@/components/untitled/base';
-import { PERUSAHAAN, TEKNISI, jumlah, type Biaya, type SemuaData } from '@/lib/bisnis';
+import { PERUSAHAAN, TEKNISI, jumlah, namaBulan, type Biaya, type SemuaData } from '@/lib/bisnis';
 import { cx, rupiah } from '@/lib/format';
 import { Notice } from './AdminFrame';
 import { MoneyInput } from './Fields';
@@ -224,4 +224,21 @@ export function MuatUlang({ loading, onClick }: { loading: boolean; onClick: () 
       <span className="hidden sm:inline">{loading ? 'Memperbarui' : 'Muat ulang'}</span>
     </button>
   );
+}
+
+/** Pilihan bulan dari tanggal yang ada datanya. `b` kosong berarti semua waktu. */
+export function useBulan(tanggal: string[]) {
+  const [b, setB] = useState('');
+  const semua = Array.from(new Set(tanggal.map((t) => t.slice(0, 7)))).filter(Boolean).sort().reverse();
+  return {
+    b,
+    pilih: (
+      <select className="input !w-auto" value={b} onChange={(e) => setB(e.target.value)} aria-label="Pilih bulan">
+        <option value="">Semua waktu</option>
+        {semua.map((x) => (
+          <option key={x} value={x}>{namaBulan(x)}</option>
+        ))}
+      </select>
+    ),
+  };
 }

@@ -4,29 +4,35 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Edit01, Loading01, Plus, Trash01 } from '@untitledui/icons';
 import { AdminFrame, Notice } from '@/components/admin/AdminFrame';
+import { BukuDana } from '@/components/admin/BukuDana';
 import { BukuTransfer } from '@/components/admin/BukuTransfer';
 import { LunasForm } from '@/components/admin/LunasForm';
 import { MoneyInput } from '@/components/admin/Fields';
 import { useFeedback } from '@/components/admin/feedback';
 import { useMe } from '@/components/admin/Me';
-import { Cari, Field, Modal, MuatUlang, PilihOrang, Rangka, Stat, Unduh, daftarOrang } from '@/components/admin/ui';
+import { RingkasanUang } from '@/components/admin/RingkasanUang';
+import { Cari, Field, Modal, MuatUlang, PilihOrang, Rangka, Unduh, daftarOrang, useBulan } from '@/components/admin/ui';
 import { useBisnis } from '@/components/admin/useBisnis';
 import { Badge, MenuAksi, Tabs } from '@/components/untitled/base';
 import { Sel, Tabel, type Kolom } from '@/components/untitled/table';
-import { DANA, PERUSAHAAN, bagiHasil, belumTransfer, hariIni, jumlah, namaBulan, saldo, tanggalPendek, type Persen, type SemuaData, type Transaksi } from '@/lib/bisnis';
+import { DANA, PERUSAHAAN, bagiHasil, belumTransfer, hariIni, jumlah, tanggalPendek, type Persen, type SemuaData, type Transaksi } from '@/lib/bisnis';
+import { SEMUA_UANG, catatanTampil } from '@/lib/buku';
 import { cx, rupiah } from '@/lib/format';
 
 const TAB = [
+  { id: 'ringkasan', label: 'Ringkasan' },
+  { id: 'buku', label: 'Buku dana' },
   { id: 'masuk', label: 'Pemasukan' },
-  { id: 'transfer', label: 'Transfer' },
   { id: 'keluar', label: 'Pengeluaran' },
+  { id: 'transfer', label: 'Transfer' },
   { id: 'bagi', label: 'Bagi hasil' },
 ];
 type Kirim = (aksi: string, isi?: Record<string, unknown>) => Promise<Record<string, unknown>>;
 
 export default function Keuangan() {
   const { d, loading, err, load, kirim } = useBisnis();
-  const [tab, setTab] = useState('masuk');
+  const [tab, setTab] = useState('ringkasan');
+  const [dana, setDana] = useState(SEMUA_UANG);
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('t');
     if (t && TAB.some((x) => x.id === t)) setTab(t);
@@ -35,29 +41,23 @@ export default function Keuangan() {
     setTab(t);
     window.history.replaceState(null, '', `/admin/keuangan?t=${t}`);
   };
-  const belum = d ? jumlah(d.transfer.filter((t) => !t.lunas), (t) => t.jumlah) : 0;
-  const s = d && saldo(d);
   return (
     <AdminFrame
       title="Keuangan"
       actions={<MuatUlang loading={loading} onClick={() => load(true)} />}
     >
       {err && <div className="mb-4"><Notice tone="error">{err}</Notice></div>}
-      {!d || !s ? (
+      {!d ? (
         !err && <Rangka />
       ) : d.siap === false ? (
         <Notice tone="warn">Menu keuangan aktif setelah Bisnis.gs dipasang di Apps Script. Langkahnya ada di PANDUAN-ADMIN.md bagian 1.</Notice>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Kas" value={rupiah(s.kas)} note={s.talangan ? `belum dikurangi talangan ${rupiah(s.talangan)}` : 'setelah pengeluaran'} tone={s.kas < s.talangan ? 'danger' : undefined} />
-            <Stat label="Dana liburan" value={rupiah(s.liburan)} />
-            <Stat label="Dana darurat" value={rupiah(s.darurat)} />
-            <Stat label="Harus ditransfer" value={rupiah(belum)} tone={belum ? 'danger' : undefined} note="ke teknisi dan yang menalangi" />
-          </div>
-          <div className="mb-4 mt-5">
+          <div className="mb-4">
             <Tabs items={TAB.map((t) => ({ ...t, n: t.id === 'transfer' ? belumTransfer(d.transfer) : undefined }))} value={tab} onChange={pindah} label="Bagian keuangan" />
           </div>
+          {tab === 'ringkasan' && <RingkasanUang d={d} onTransfer={() => pindah('transfer')} onBuku={(x) => { setDana(x); pindah('buku'); }} />}
+          {tab === 'buku' && <BukuDana d={d} dana={dana} onDana={setDana} onTransfer={() => pindah('transfer')} />}
           {tab === 'masuk' && <Masuk d={d} kirim={kirim} />}
           {tab === 'transfer' && <BukuTransfer d={d} kirim={kirim} />}
           {tab === 'keluar' && <Keluar d={d} kirim={kirim} />}
@@ -66,22 +66,6 @@ export default function Keuangan() {
       )}
     </AdminFrame>
   );
-}
-
-function useBulan(tanggal: string[]) {
-  const [b, setB] = useState('');
-  const semua = Array.from(new Set(tanggal.map((t) => t.slice(0, 7)))).filter(Boolean).sort().reverse();
-  return {
-    b,
-    pilih: (
-      <select className="input !w-auto" value={b} onChange={(e) => setB(e.target.value)} aria-label="Pilih bulan">
-        <option value="">Semua waktu</option>
-        {semua.map((x) => (
-          <option key={x} value={x}>{namaBulan(x)}</option>
-        ))}
-      </select>
-    ),
-  };
 }
 
 /** Jalankan perubahan, lalu tampilkan hasilnya di pesan bawah layar. */
@@ -121,10 +105,11 @@ function Masuk({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
   const aksi = (x: Transaksi) => <MenuAksi label={`Aksi ${x.pelanggan}`} items={[{ label: 'Ubah', icon: Edit01, onAction: () => setForm({ trx: x }) }, { label: 'Hapus', icon: hapusIkon(busy === x.id), danger: true, onAction: () => hapus(x) }]} />;
   const kolom: Kolom<Transaksi>[] = [
     { id: 'tanggal', label: 'Tanggal', sort: (x) => x.tanggal, total: 'Jumlah', cell: (x) => <span className="whitespace-nowrap">{tanggalPendek(x.tanggal)}</span> },
-    { id: 'pelanggan', label: 'Pelanggan', sort: (x) => x.pelanggan, total: '', cell: (x) => <span className="block max-w-[14rem]" title={x.catatan}><Sel a={x.pelanggan} b={x.catatan} /></span> },
+    { id: 'pelanggan', label: 'Pelanggan', sort: (x) => x.pelanggan, total: '', cell: (x) => <span className="block max-w-[14rem]" title={x.catatan}><Sel a={x.pelanggan} b={catatanTampil(x.catatan)} /></span> },
     { id: 'tiket', label: 'Tiket', sort: (x) => x.tiket, total: '', cell: (x) => (x.tiket ? tiket(x) : <span className="text-ink-300">-</span>) },
     { id: 'teknisi', label: 'Teknisi', mulai: 'lg', sort: (x) => x.teknisi, total: '', cell: (x) => x.teknisi || <span className="text-ink-300">-</span> },
-    { id: 'metode', label: 'Cara bayar', mulai: '2xl', sort: (x) => x.metode, total: '', cell: (x) => x.metode },
+    // Data dari sheet lama tidak mencatat cara bayar, jadi kolomnya baru tampil kalau ada isinya.
+    ...(list.some((x) => x.metode) ? [{ id: 'metode', label: 'Cara bayar', mulai: '2xl', sort: (x: Transaksi) => x.metode, total: '', cell: (x: Transaksi) => x.metode || <span className="text-ink-300">-</span> } as const] : []),
     { id: 'modal', label: 'Sparepart', mulai: 'xl', kanan: true, sort: (x) => x.modal, total: rupiah(jumlah(list, (x) => x.modal)), cell: (x) => (x.modal ? rupiah(x.modal) : '-') },
     { id: 'ongkir', label: 'Antar jemput', mulai: 'xl', kanan: true, sort: (x) => x.ongkir, total: rupiah(jumlah(list, (x) => x.ongkir)), cell: (x) => (x.ongkir ? rupiah(x.ongkir) : '-') },
     { id: 'masuk', label: 'Uang masuk', kanan: true, sort: (x) => x.pemasukan, total: rupiah(jumlah(list, (x) => x.pemasukan)), cell: (x) => <span className="font-medium text-ink-950">{rupiah(x.pemasukan)}</span> },
@@ -189,7 +174,7 @@ function Keluar({ d, kirim }: { d: SemuaData; kirim: Kirim }) {
   };
   const kolom: Kolom<Baris>[] = [
     { id: 'tanggal', label: 'Tanggal', sort: (x) => x.tanggal, total: 'Jumlah', cell: (x) => <span className="whitespace-nowrap">{tanggalPendek(x.tanggal)}</span> },
-    { id: 'nama', label: 'Keperluan', sort: (x) => x.nama, total: '', cell: (x) => <span className="block max-w-xs"><Sel a={x.nama} b={x.catatan} /></span> },
+    { id: 'nama', label: 'Keperluan', sort: (x) => x.nama, total: '', cell: (x) => <span className="block max-w-xs"><Sel a={x.nama} b={catatanTampil(x.catatan)} /></span> },
     { id: 'kategori', label: 'Kategori', sort: (x) => x.kategori, total: '', cell: (x) => <Badge>{x.kategori}</Badge> },
     { id: 'jumlah', label: 'Banyak', mulai: 'xl', kanan: true, sort: (x) => x.jumlah, total: '', cell: (x) => x.jumlah },
     { id: 'dana', label: 'Diambil dari', mulai: 'lg', sort: (x) => x.dana, total: '', cell: (x) => x.dana },
